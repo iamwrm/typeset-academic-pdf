@@ -1,0 +1,34 @@
+\section{多元函数偏导法}
+\subsection{把轨道离散成数组}
+\subsubsection{从一条曲线到几个数}
+想象铁丝穿过一排能上下移动的小孔。把相邻的小孔用直线段连接，轨道就由一串落差决定。取 $N$ 段，水平间距为 $h=1/N$。固定两端 $y_0=0$、$y_N=1$，剩下 $N-1$ 个数可以调节。
+
+一段的两端落差记为 $a,b$。段长为 $s=\sqrt{h^2+(b-a)^2}$。沿直线段的加速度恒定，平均速率等于两端速率的算术平均。用段长除以平均速率，就有
+\begin{equation}
+ L(a,b)=\frac{2\sqrt{h^2+(b-a)^2}}{\sqrt{2g}(\sqrt a+\sqrt b)},\qquad
+ T_h=\sum_{i=0}^{N-1} L(y_i,y_{i+1}).
+\end{equation}
+小珠在转折处只改变方向，速率不变。第一段的起点速度为零，分母里还有另一端的速度，照样能算。
+\subsubsection{只移动中间的一个孔}
+\noindent\begin{minipage}[b]{.39\linewidth}
+\centering
+\input{figures/neighbors}
+\figcap{neighbors}{移动中点会影响两段}
+\end{minipage}\hfill
+\begin{minipage}[b]{.59\linewidth}
+\example{cost}{比较两条两段式轨道}
+\end{minipage}
+
+把中点落差从 $0.5$ 改到 $0.7$ 米，时间从 $0.6386$ 秒降到 $0.6076$ 秒。这条折线和第 1.2 节的抛物线经过同一个中点，却慢了约 $0.011$ 秒。
+
+\subsubsection{局部代价的分解}
+无论有多少个孔，移动第 $i$ 个孔都只影响相邻两段。设连续三个落差为 $a,b,c$，求总时间对 $b$ 的偏导，只需对 $L(a,b)+L(b,c)$ 求导。
+
+\subsection{从偏导数到微分方程}
+\subsubsection{对中点落差求偏导}
+先看左段。把 $s=\sqrt{h^2+(b-a)^2}$ 和 $w=\sqrt a+\sqrt b$ 看成 $b$ 的函数。段长变化率为 $(b-a)/s$，而 $w$ 的变化率为 $1/(2\sqrt b)$。商法则给出
+\[
+ \frac{\partial L(a,b)}{\partial b}
+ =\sqrt{\frac{2}{g}}\left(\frac{b-a}{sw}-\frac{s}{2\sqrt b\,w^2}\right).
+\]
+第一项来自路程，第二项来自速度。右段只需把 $a$ 换成 $c$，因为交换两端不改变式（9）。在可以双向移动的最优内点，两段的偏导数之和必须为零。

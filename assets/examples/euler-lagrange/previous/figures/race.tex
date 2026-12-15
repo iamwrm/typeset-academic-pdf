@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=3.3cm,y=-3.3cm,font=\small]
+\draw[dashed](0,0)--(1,1);
+\draw[densely dotted,thick,domain=0:1,samples=60] plot(\x,{\x+.8*\x*(1-\x)});
+\draw[thick,domain=0:2.412011,samples=81]plot({.572917*(\x-sin(\x r))},{.572917*(1-cos(\x r))});
+\fill(0,0)circle(1.3pt)node[left]{$(0,0)$};
+\fill(1,1)circle(1.3pt)node[right]{$(1,1)$};
+\draw[dashed](1.43,.14)--(1.75,.14)node[right]{直线\quad $0.6386$ 秒};
+\draw[densely dotted,thick](1.43,.44)--(1.75,.44)node[right]{抛物线\quad $0.5965$ 秒};
+\draw[thick](1.43,.74)--(1.75,.74)node[right]{摆线\quad $0.5829$ 秒};
+\end{tikzpicture}

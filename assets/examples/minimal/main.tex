@@ -1,0 +1,26 @@
+\documentclass[11pt,a4paper]{article}
+\input{layout}
+\hypersetup{pdftitle={从两次测量到平均值}}
+\begin{document}
+{\centering{\LARGE\bfseries 从两次测量到平均值\par}
+\smallskip{\lmlarge\large The Mean of Two Measurements\par}}
+
+\section{怎样选一个代表值？}
+两次测量的结果分别为 $2$ 和 $6$。用同一个数 $m$ 代表它们时，
+怎样让两次误差的平方和最小？
+\subsection{配方法}
+\begin{equation}\label{eq:loss}
+  L(m)=(m-2)^2+(m-6)^2=2(m-4)^2+8.
+\end{equation}
+由式~\eqref{eq:loss} 可知，只有 $m=4$ 时平方项为零。
+因此最优代表值恰好是两次测量的平均值，最小误差平方和为 $8$。
+\subsubsection{数值检验}
+用 \eng{Python} 比较三个候选值，依次得到 $10$、$8$ 和 $10$。
+\begin{codeframe}
+\begin{Verbatim}
+for m in (3, 4, 5):
+    print((m - 2)**2 + (m - 6)**2)
+\end{Verbatim}
+\end{codeframe}
+\codecaption{loss}{三个候选值的误差平方和}
+\end{document}

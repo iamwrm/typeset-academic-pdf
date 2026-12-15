@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\input{layout}
+\usepackage{amsmath}
+\hypersetup{pdftitle={变分法研究备忘录}}
+\begin{document}
+{\centering{\LARGE\bfseries 变分法研究备忘录\par}
+\smallskip{\lmlarge\large Calculus of Variations\par}
+\smallskip{\lm v0.3\par}}
+\section{最速降线：从物理问题到泛函}
+最速降线（Brachistochrone）问题要求在固定端点之间寻找运动时间最短的轨道。设起点 $A=(0,0)$，终点 $B=(X,Y)$，其中 $X,Y>0$，横轴向右，纵轴向下。质点从静止出发，轨道无摩擦，不考虑转动，重力加速度 $g$ 恒定。直线距离最短，但较陡的初始轨道可以让质点更早获得速度。
+
+由机械能守恒，$mgy=mv^2/2$，故 $v=\sqrt{2gy}$。弧长微元及时间微元为
+\begin{align}
+ \mathrm ds&=\sqrt{\mathrm dx^2+\mathrm dy^2}=\sqrt{1+y'^2}\,\mathrm dx,\\
+ \mathrm dt&=\frac{\mathrm ds}{v}=\frac{\sqrt{1+y'^2}}{\sqrt{2gy}}\,\mathrm dx.
+\end{align}
+因此要求解的优化问题为
+\begin{equation}
+ \boxed{T[y]=\int_0^X\frac{\sqrt{1+y'^2}}{\sqrt{2gy}}\,\mathrm dx},
+ \qquad y(0)=0,\quad y(X)=Y.
+\end{equation}
+泛函（Functional）以整个函数为输入，以标量为输出；这里优化的不是单个数，而是整条曲线。起点处速度为零，积分须按反常积分理解。
+
+\section{第一变分与 Euler--Lagrange 方程}
+考虑一般泛函 $J[y]=\int_a^b L(x,y,y')\,\mathrm dx$。构造函数扰动
+\begin{equation}
+ y_\varepsilon=y+\varepsilon\eta,\qquad \eta(a)=\eta(b)=0.
+\end{equation}
+其中 $\eta$ 是允许的扰动方向，$\varepsilon$ 是标量。若 $y$ 为极小解，则沿任意双向可行扰动，$\Phi(\varepsilon)=J[y_\varepsilon]$ 在零点驻值。链式法则给出第一变分（First Variation）：
+\begin{align}
+ \delta J[y;\eta]&=\Phi'(0)\\
+ &=\int_a^b(L_y\eta+L_{y'}\eta')\,\mathrm dx.
+\end{align}
+对第二项分部积分，固定端点使边界项为零：
+\begin{equation}
+ \delta J=\int_a^b\left(L_y-\frac{\mathrm d}{\mathrm dx}L_{y'}\right)\eta\,\mathrm dx=0.
+\end{equation}
+由变分法基本引理（Fundamental Lemma），若连续函数与任意内部光滑紧支撑扰动的乘积积分均为零，则该函数恒为零。因此
+\begin{equation}
+ \boxed{L_y-\frac{\mathrm d}{\mathrm dx}L_{y'}=0}.
+\end{equation}
+这是 Euler--Lagrange 方程，是极小值的必要条件，而非充分条件。对于最速降线，可先在 $y>0$ 的内部使用紧支撑扰动，避开起点奇异性。
+
+\section{Beltrami 恒等式与摆线解析解}
+若 $L$ 不显式依赖 $x$，沿驻值曲线有
+\begin{equation}
+ \frac{\mathrm d}{\mathrm dx}(L-y'L_{y'})
+ =L_x+y'\left(L_y-\frac{\mathrm d}{\mathrm dx}L_{y'}\right)=0.
+\end{equation}
+故 $L-y'L_{y'}=C$，称为 Beltrami Identity。
+
+忽略时间泛函的正常数因子，取 $L=\sqrt{1+y'^2}/\sqrt y$，则
+\begin{align}
+ L_{y'}&=\frac{y'}{\sqrt y\sqrt{1+y'^2}},\\
+ L-y'L_{y'}&=\frac{1}{\sqrt{y(1+y'^2)}}=C,\\
+ \boxed{y(1+y'^2)=2R},&\qquad R=\frac{1}{2C^2}>0.
+\end{align}
+令 $y=R(1-\cos\theta)$，则 $y'^2=\cot^2(\theta/2)$。
+
+在第一段摆线弧上选择连续的斜率 $y'=\cot(\theta/2)$，于是
+\begin{equation}
+ \frac{\mathrm dx}{\mathrm d\theta}=R(1-\cos\theta).
+\end{equation}
+积分并使用起点条件，得到摆线（Cycloid）的参数表达式：
+\begin{equation}
+ \boxed{\begin{aligned}x&=R(\theta-\sin\theta),\\ y&=R(1-\cos\theta).\end{aligned}}
+\end{equation}
+终点参数 $0<\theta_B<2\pi$ 满足
+\begin{equation}
+ \frac{X}{Y}=\frac{\theta_B-\sin\theta_B}{1-\cos\theta_B},
+ \qquad R=\frac{Y}{1-\cos\theta_B}.
+\end{equation}
+这是超越方程（Transcendental Equation），通常需要数值求根。若 $\theta_B>\pi$，轨道先下降到终点以下再上升。
+
+\section{运动时间与数值实验计划}
+在第一段摆线弧上，$\mathrm ds=2R\sin(\theta/2)\,\mathrm d\theta$，而 $v=2\sqrt{gR}\sin(\theta/2)$。故
+\begin{equation}
+ T_{\mathrm{cycloid}}=\sqrt{R/g}\,\theta_B.
+\end{equation}
+直线轨道的时间为 $T_{\mathrm{line}}=\sqrt{2(X^2+Y^2)/(gY)}$。后续将使用 SciPy 求解摆线参数，比较直线、抛物线及摆线；再离散轨道节点，直接优化时间泛函，检验数值解是否趋近摆线。
+
+当前推导得到了驻值曲线；全局最优性的严格证明以及起点奇异性的完整处理留待后续讨论。
+
+\section{超越方程与数值求根}
+\subsection{代数函数与超越函数}
+若函数 $f$ 满足某个非零二元多项式关系 $P(x,f(x))=0$，则称其为代数函数（Algebraic Function）；例如 $f(x)=\sqrt{x}$ 满足 $f(x)^2-x=0$。不满足此类关系的函数称为超越函数（Transcendental Function），典型例子为指数、对数、三角函数及反三角函数。
+
+超越方程（Transcendental Equation）本质上涉及未知量的超越函数，而非单纯的多项式关系。例如 $x=\cos x$、$e^x=3x$、$x+\ln x=2$。相对地，$x^5-x+1=0$ 是代数方程。分类与可求解性并不等价：$e^x=5$ 有显式解 $x=\ln 5$，而一般五次代数方程没有通用根式解。
+
+\subsection{不动点迭代}
+以 $x=\cos x$ 为例，其解是直线 $y=x$ 与余弦曲线的交点。选择初值 $x_0=1$，构造不动点迭代（Fixed-point Iteration）：
+\begin{equation}
+ x_{n+1}=\cos x_n.
+\end{equation}
+在 $[0,1]$ 上，余弦函数将区间映射到自身，且导数绝对值不超过 $\sin 1<1$，故迭代收敛到唯一不动点 $x\approx0.7390851332$。一般的不动点迭代不保证收敛；还可使用二分法、Newton--Raphson 法或 Brent 法。
+\example{fixedpoint}{不动点迭代}
+
+\subsection{应用于最速降线的边界条件}
+解析推导已确定曲线族为摆线，但仍须确定 $R$ 与 $\theta_B$。消去 $R$ 后定义
+\begin{equation}
+ F(\theta)=\frac{\theta-\sin\theta}{1-\cos\theta}-\frac{X}{Y},
+ \qquad 0<\theta<2\pi.
+\end{equation}
+求解 $F(\theta_B)=0$ 后，即可恢复 $R$ 与运动时间。比值在左端趋于零，在右端趋于正无穷，且在区间内严格递增，因此对 $X/Y>0$ 存在唯一根。端点不能直接代入；以下示例采用略微缩进的求根区间（适用于本例，并非任意极端比例）。
+\example{cycloid}{摆线参数的数值求根}
+\begin{samepage}
+本次更新实际执行了 SciPy 求根计算，结果如下：
+\begin{center}
+\begin{tabular}{lr}\hline
+终点参数 $\theta_B$ & 3.508369 rad\\
+摆线半径 $R$ & 1.034400 m\\
+摆线时间 & 1.139239 s\\
+直线时间 & 1.427843 s\\
+相对直线节省时间 & 20.21\%\\\hline
+\end{tabular}
+\end{center}
+\end{samepage}
+由于 $\theta_B>\pi$，该轨道先下降再上升。这里体现了解析与数值方法的互补：变分法将无限维函数优化转化为微分方程，解析积分确定摆线族，边界条件最终只留下一个标量数值求根问题。全局最优性证明仍是独立的待讨论问题。
+
+\section{附录：基础泛函示例}
+变分法（calculus of variations）研究以函数为自变量的泛函（functional）。考虑固定端点的能量泛函：
+\begin{equation}
+ J[y]=\frac12\int_0^1 (y'(x))^2\,\mathrm{d}x,
+ \qquad y(0)=0,\quad y(1)=1.
+\end{equation}
+令 $y_\varepsilon=y+\varepsilon\eta$，其中 $\eta(0)=\eta(1)=0$。第一变分（first variation）为
+\begin{equation}
+ \delta J[y;\eta]=\left.\frac{\mathrm{d}}{\mathrm{d}\varepsilon}J[y_\varepsilon]\right|_{\varepsilon=0}
+ =-\int_0^1 y''(x)\eta(x)\,\mathrm{d}x.
+\end{equation}
+在足够光滑的条件下，驻值条件给出 $y''=0$，解为 $y(x)=x$，且由 Cauchy--Schwarz 不等式可知其为全局最小解，$J[y]=1/2$。
+
+\section{Python 数值实验：离散能量}
+以下示例用于验证排版及离散能量的计算，尚非完整的数值求解器。
+\example{energy}{离散能量计算}
+\newcommand{\logentry}[2]{\par\addvspace{6pt}\noindent\textbf{#1}\par\nobreak\noindent #2\par}
+\clearpage\section*{版本记录（Change Log）}
+\logentry{v0.3（排版修订）}{用户提供学术排版模板，采用其版式重新编排，研究内容保持不变。}\logentry{v0.3}{用户提出进一步讨论超越方程的含义，因此新增代数函数与超越函数的区别、方程分类与可求解性、不动点迭代及 Python 示例，并将数值求根应用于最速降线的边界条件。实际执行 SciPy 求根，记录数值结果。}
+\logentry{v0.2}{整合最速降线的物理建模、第一变分、Euler--Lagrange 方程、Beltrami 恒等式、摆线解析解及实验计划。保留初版基础示例。}
+
+\logentry{v0.1}{建立 A4 排版模板及 Python 代码环境。}
+\end{document}

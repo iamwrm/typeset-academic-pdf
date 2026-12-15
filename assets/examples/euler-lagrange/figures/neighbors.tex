@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=2.05cm,y=-1.7cm,font=\small]
+\draw[densely dashed] (0,0)--(2,1.4);
+\draw[thick](0,0)--(1,1.1)--(2,1.4);
+\draw[->](1,.66)--(1,1.03);
+\foreach \x/\y/\l in {0/0/a,1/1.1/b,2/1.4/c}{
+\fill(\x,\y)circle(1.4pt) node[left]{$\l$};
+\draw[thin,dotted](\x,\y)--(\x,1.9);}
+\draw[<->](0,1.9)--node[below]{$h$}(1,1.9);
+\draw[<->](1,1.9)--node[below]{$h$}(2,1.9);
+\end{tikzpicture}

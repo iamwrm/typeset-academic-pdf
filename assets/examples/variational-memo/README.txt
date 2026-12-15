@@ -1,0 +1,1 @@
+Variational memo v0.3. Preview: preview.pdf. Source: main.tex. For rebuilding, use the shared template fonts directory (../../template/fonts) as the local fonts directory; full-cjk.tex may also require system CJK fonts. Original archive checksum manifest is unchanged and covers original files only.

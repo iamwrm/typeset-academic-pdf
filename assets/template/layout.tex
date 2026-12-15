@@ -1,0 +1,71 @@
+\usepackage[hmargin=30mm,top=23mm,bottom=24mm,footskip=13mm]{geometry}
+\usepackage{unicode-math,tikz,fancyvrb}
+\usepackage[unicode,hidelinks,bookmarksnumbered,bookmarksopen]{hyperref}
+
+% Use the supplied files even when the host has other font versions.
+\IfFileExists{full-cjk.tex}{\input{full-cjk}}{\setmainfont{SerifSC-Regular.otf}[Path=fonts/,BoldFont=SerifSC-Bold.otf,Scale=.955]}
+\setmonofont{NotoSansMono-Regular.ttf}[Path=fonts/,Scale=.90]
+\setmathfont{latinmodern-math.otf}[Path=fonts/]
+
+\newfontfamily\lm{lmroman10-regular.otf}[Path=fonts/,BoldFont=lmroman10-bold.otf]
+\newfontfamily\lmlarge{lmroman12-regular.otf}[Path=fonts/,BoldFont=lmroman12-bold.otf]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus .8pt
+\setlength{\parindent}{2em}
+\linespread{1.21}
+
+% Compact article headings and page numbers.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-13pt}{6pt}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-11pt}{4pt}{\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}{-7pt}{3pt}{\normalfont\normalsize\bfseries}}
+\DeclareRobustCommand{\headingfont}{\ifdim\f@size pt>11.5pt\lmlarge\else\lm\fi}
+\def\@seccntformat#1{{\headingfont\csname the#1\endcsname}\quad}
+\def\@oddfoot{\hfil{\lm\small\thepage}\hfil}
+\makeatother
+
+% Figures and listings are included from their editable originals.
+% Shared sequence for diagrams and listings under the deepest numbered heading.
+\newcounter{illustration}[subsubsection]
+\counterwithin*{illustration}{subsection}
+\counterwithin*{illustration}{section}
+\renewcommand{\theillustration}{%
+  \ifnum\value{subsubsection}>0 \thesubsubsection.%
+  \else\ifnum\value{subsection}>0 \thesubsection.%
+  \else\ifnum\value{section}>0 \thesection.\fi\fi\fi
+  \arabic{illustration}}
+\providecommand{\theHillustration}{}
+\renewcommand{\theHillustration}{\theHsubsubsection.\arabic{illustration}}
+\renewcommand{\theFancyVerbLine}{\textcolor{black!58}{\scriptsize\lm\arabic{FancyVerbLine}}}
+\fvset{numbers=left,firstnumber=1,numberblanklines=true,numbersep=8pt,
+  xleftmargin=2em,fontsize=\small,baselinestretch=1.09}
+\newcommand{\belowcaption}[3]{%
+  \par\nobreak\smallskip
+  {\centering\small\refstepcounter{illustration}\label{#2}%
+   #1~\theillustration\quad #3\par}}
+\newcommand{\codecaption}[2]{\belowcaption{代码}{code:#1}{#2}}
+\newcommand{\figcap}[2]{\belowcaption{图}{fig:#1}{#2}}
+% Enclose the line-number gutter and source together. Keep the caption outside.
+\newsavebox{\listingbox}
+\newenvironment{codeframe}{%
+  \par\smallskip\noindent
+  \setlength{\fboxrule}{0.4pt}\setlength{\fboxsep}{6pt}%
+  \begin{lrbox}{\listingbox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2\fboxsep\relax}%
+  \fvset{listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \fcolorbox{black!30}{white}{\usebox{\listingbox}}\par}
+\newcommand{\example}[2]{%
+  \par\smallskip\noindent\begin{minipage}[b]{\linewidth}
+  \begin{codeframe}\VerbatimInput{examples/#1.py}\end{codeframe}%
+  \codecaption{#1}{#2}
+  \end{minipage}\par\smallskip}
+\newcommand{\eng}[1]{{\lm #1}}
+
+\AtBeginDocument{%
+  \setlength\abovedisplayskip{7pt plus 1pt minus 2pt}
+  \setlength\belowdisplayskip{7pt plus 1pt minus 2pt}
+  \setlength\abovedisplayshortskip{4pt}
+  \setlength\belowdisplayshortskip{5pt}
+}

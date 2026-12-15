@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper]{article}
+\input{layout}
+\hypersetup{pdftitle={从最速降线到欧拉–拉格朗日方程的两种推导}}
+
+\makeatletter
+\newcommand\briefcontents{\par\smallskip\begingroup\small
+\noindent\textbf{目录}\par
+\def\l@section##1##2{\noindent\bfseries##1\quad##2\par\normalfont}
+\def\l@subsection##1##2{\noindent\hspace{1em}##1\quad{\lm\color{black!65}##2}\par}
+\def\l@subsubsection##1##2{}
+\def\numberline##1{\makebox[2.4em][l]{##1}}
+\@starttoc{toc}\endgroup}
+\makeatother
+\begin{document}
+{\centering{\LARGE\bfseries 从最速降线到欧拉–拉格朗日方程的两种推导\par}
+\vspace{3pt}{\lmlarge\normalsize The Brachistochrone and Two Derivations of the Euler–Lagrange Equation\par}}
+\medskip
+{\small\noindent
+\textbf{摘要}\quad 以最速降线为例，分别从连续扰动与离散偏导出发，推导欧拉–拉格朗日方程，用 \eng{Python} 比较直线、抛物线与摆线的滑行时间。
+\par}
+
+{\linespread{1.04}\selectfont
+\briefcontents
+\input{sections/problem}
+\par}
+\newpage
+{\ifdefined\added\linespread{1.00}\selectfont\else\linespread{1.12}\selectfont\fi
+\input{sections/variation}
+\par}
+\newpage
+\input{sections/solution}
+\newpage
+\input{sections/discrete}
+\newpage
+\input{sections/comparison}
+\end{document}

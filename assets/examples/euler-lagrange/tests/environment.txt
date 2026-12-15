@@ -1,0 +1,11 @@
+Python 3.12.16
+XeTeX 3.141592653-2.6-0.999996 (TeX Live 2025/dev/Debian)
+LaTeX2e <2024-11-01> patch level 2
+Package: geometry 2020/01/02 v5.9 Page Geometry
+Package: unicode-math 2023/08/13 v0.8r Unicode maths in XeLaTeX and LuaLaTeX
+Package: fontspec 2024/05/11 v2.9e Font selection for XeLaTeX and LuaLaTeX
+Package: amsmath 2024/11/05 v2.17t AMS math features
+Package: tikz 2023-01-15 v3.1.10 (3.1.10)
+Package: fancyvrb 2024/01/20 4.5c verbatim text (tvz,hv)
+Package: hyperref 2024-11-05 v7.01l Hypertext links for LaTeX
+LaTeX2e <2024-11-01> patch level 2

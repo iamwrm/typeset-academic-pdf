@@ -1,0 +1,72 @@
+\subsection{第一变分与欧拉–拉格朗日方程}
+
+\subsubsection{链式法则中的两项}\label{sec:F}
+回看式（1）。小珠沿轨道向右移动 $dx$，用时为 $dt$。把两者的比值记作 $F$，单位是秒每米。只要知道落差 $y>0$ 和斜率 $p$，就能算出它的值：
+\[
+ F(y,p)=\frac{dt}{dx}=\frac{\sqrt{1+p^2}}{\sqrt{2gy}} .
+\]
+再看两段一样长、一样陡的路。一段限速是另一段的一半，按各自的限速走，前一段就要花两倍的时间。要查出限速，还得知道走到了哪个位置 $x$。
+
+我们把最速降线中计算用时的方法推广到这类问题。除了落差 $y$ 和斜率 $p$，再把位置 $x$ 也作为输入，就得到更一般的写法 $F(x,y,p)$。给定轨道后，代入各处的落差 $y(x)$ 和斜率 $p=y'(x)$，把每一小段的用时加起来，就得到总时间 $T[y]=\int_0^1 F(x,y(x),y'(x))\,dx$。
+
+泛函 $T$ 接收整条轨道，返回总时间。把轨道换成 $y+\varepsilon\eta$，就得到第 1.2.2 节的 $G_\eta$。这里选光滑的 $\eta$，只改动轨道内部一小段能上下调整的地方。
+\begin{equation}
+ G_\eta(\varepsilon)=\int_0^1 F\bigl(x,\,y+\varepsilon\eta,\,y'+\varepsilon\eta'\bigr)\,dx .
+\end{equation}
+这里有两个容易混淆的导数。对位置 $x$ 求导时，幅度 $\varepsilon$ 固定，所以扰动后的斜率是 $y'+\varepsilon\eta'$。对幅度 $\varepsilon$ 求导时，位置 $x$ 固定，落差和斜率的变化率分别是 $\eta$ 和 $\eta'$。
+
+把 $F$ 在原轨道上对落差和斜率的偏导数分别记为 $A$ 和 $B$，即
+\[
+ A(x)=F_y(x,y(x),y'(x)),\qquad B(x)=F_p(x,y(x),y'(x)).
+\]
+按链式法则，每个输入的变化率要乘上相应的偏导数。将两项相加后积分，得到第一变分，也就是在 $\varepsilon=0$ 时，总用时随扰动幅度的变化率
+\begin{equation}
+ G_\eta'(0)=\int_0^1\bigl(A\eta+B\eta'\bigr)\,dx .
+\end{equation}
+固定斜率，落差越大越省时，故 $A=-F/(2y)$。固定落差，对斜率求导得 $B=Fp/(1+p^2)$。下面用符号计算这两个偏导，最后一行的组合将在第 1.4 节用到。
+\example{variation}{计算两个偏导，并化简 $F-pB$}
+
+\subsubsection{分部积分与边界项}
+式（4）的第一项含有 $\eta$，第二项却含有 $\eta'$。如果能把导数从 $\eta$ 移到 $B$ 上，就可以把两项合并，直接读出每个位置的落差变化对总时间的影响。
+
+这一步为什么会出现负号？从乘积求导公式出发，在等式两边同时减去 $B'\eta$，得到
+\[
+ (B\eta)'=B'\eta+B\eta'
+ \qquad\Longrightarrow\qquad B\eta'=(B\eta)'-B'\eta .
+\]
+现在对两边积分。右边第一项是一个导数，它的积分只取决于两个端点的值。
+\begin{equation}
+ \int_0^1 B\eta'\,dx
+ =\underbrace{B(1)\eta(1)-B(0)\eta(0)}_{\text{固定端点，故为零}}
+ -\int_0^1 B'\eta\,dx .
+\end{equation}
+式（5）的边界项 $[B\eta]_0^1$ 为零，因为这里的扰动 $\eta$ 在两端附近都为零。
+
+这里的 $B'$ 是沿轨道对 $x$ 求导，包含落差和斜率随位置的变化。
+
+\par\ifdefined\added\else\newpage\fi
+\subsubsection{任意扰动与逐点条件}
+代入式（4），驻值条件成为 $\int_0^1(A-B')\eta\,dx=0$。关键在于它对\textbf{每一个}允许的 $\eta$ 都成立。假设连续函数 $A-B'$ 在某点为正，那么在这个点附近一小段内它也为正。选一个只在这段内隆起、其余地方为零的光滑函数作为 $\eta$，积分就会为正。负值的情形同理。因此区间内部必有 $A-B'=0$，即
+\begin{equation}
+ \frac{\partial F}{\partial y}-\frac{d}{dx}\left(\frac{\partial F}{\partial p}\right)=0,
+ \qquad p=y'.
+\end{equation}
+这就是欧拉–拉格朗日方程。它在允许双向扰动的光滑内点成立。
+
+\subsubsection{用第一变分解释直轨为什么慢}
+先把直轨 $y=x$、$p=1$ 代入第 1.3.1 节的偏导，再沿直轨对 $B$ 求导，
+\[
+ A=-\frac{1}{2\sqrt g\,x^{3/2}},\qquad
+ B=\frac{1}{2\sqrt{gx}},\qquad
+ A-B'=-\frac{1}{4\sqrt g\,x^{3/2}} .
+\]
+结果处处为负。只要在内部把轨道稍稍压低，取 $\eta\ge 0$ 且不恒为零，时间的一阶变化就为负。越靠近出发点，同样微小的落差变化对时间的影响越大。
+
+第 1.2 节的 $\eta=x(1-x)$ 一直延伸到起点。先从 $x=\delta>0$ 开始积分，再让 $\delta$ 趋于零，边界项中的 $B(\delta)\eta(\delta)=\sqrt{\delta}(1-\delta)/(2\sqrt g)$ 也趋于零。于是
+\[
+ G'(0)=-\frac{1}{4\sqrt g}\int_0^1\frac{1-x}{\sqrt x}\,dx
+ =-\frac{1}{4\sqrt g}\left(2-\frac23\right)
+ =-\frac{1}{3\sqrt g}\approx-0.106425.
+\]
+\example{check}{用第 1.2.1 节的函数做中心差分}
+第 3 行把压低和抬高两条轨道的时间差除以幅度差，结果与上式一致。接下来解式（6），看看最快的轨道是什么形状。

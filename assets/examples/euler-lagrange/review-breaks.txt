@@ -1,0 +1,2 @@
+\deletedblock{按链式法则
+\subsubsection{任意扰动与逐点条件}
