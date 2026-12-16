@@ -1,6 +1,6 @@
 ---
 name: typeset-academic-pdf
-description: Create or revise academic PDF articles, lecture notes and technical handouts using XeLaTeX. Use for formal Chinese or bilingual typesetting with numbered sections, searchable mathematics, vector diagrams, code listings and an editable source project. Use for marked revisions with red deletions, green additions and optional side-by-side proofs.
+description: Create or revise academic PDF articles, lecture notes and technical handouts using Tectonic. Use for formal Chinese or bilingual typesetting with numbered sections, searchable mathematics, vector diagrams, code listings and an editable source project. Use for marked revisions with red deletions, green additions and optional side-by-side proofs.
 ---
 
 # Academic PDF typesetting
@@ -9,7 +9,7 @@ Work from the user's material. Preserve the requested language, notation, claims
 
 ## Start a new document
 
-Use Python 3.9+ and XeLaTeX. Run the following commands from the skill directory, replacing the destination with a new writable path outside it. For new Chinese prose, use an installed full Noto Serif CJK SC family.
+Use Python 3.9+ and stock Tectonic on PATH. Run the following command from the skill directory, replacing the destination with a new writable path outside it. For new Chinese prose, use an installed full Noto Serif CJK SC family.
 
 ```sh
 python3 scripts/create.py ../article --system-cjk
@@ -34,13 +34,13 @@ Edit the generated main.tex. Replace both titles, PDF metadata and all placehold
 
 ## Build and check
 
-Run `python3 ../article/build.py`. Inspect build/main.log for unresolved references, font substitutions or overflow. Render build/main.pdf and check headings, diagrams, code and page breaks. Verify the outline, extracted Chinese text and calculations. Run only trusted examples.
+Run `python3 ../article/build.py`. Tectonic handles reruns for references and bookmarks. Inspect build/main.log for unresolved references, font substitutions or overflow. Render build/main.pdf and check headings, diagrams, code and page breaks. Verify the outline, extracted Chinese text and calculations. Run only trusted examples.
 
 Deliver the finished PDF. If source is requested, include the generated project with dependencies and licenses and omit intermediate build files. See [Build and fonts](references/build.md) for alternate fonts, optional tests and troubleshooting.
 
 ## Reproduce the examples
 
-Run a pair from the skill directory, choosing fresh destinations. The examples use the bundled font subsets without a system Noto installation.
+With PyMuPDF installed, run `python3 scripts/verify_tectonic.py` to check all three examples and the full review against the Tectonic previews. For individual projects, run a pair from the skill directory, choosing fresh destinations. The examples use the bundled font subsets without a system Noto installation.
 
 ```sh
 python3 scripts/create.py ../short-note --example minimal
@@ -48,9 +48,12 @@ python3 ../short-note/build.py
 
 python3 scripts/create.py ../worked-paper --example euler-lagrange
 python3 ../worked-paper/build.py
+
+python3 scripts/create.py ../memo --example variational-memo
+python3 ../memo/build.py
 ```
 
 - [Minimal source](assets/examples/minimal/main.tex) and [one-page PDF](assets/examples/minimal/preview.pdf) introduce the arithmetic mean through a quadratic loss and a Python check.
 - [Full source](assets/examples/euler-lagrange/main.tex) and [ten-page PDF](assets/examples/euler-lagrange/preview.pdf) demonstrate bilingual headings, modular sections, TikZ and external code.
-
+- [Variational memo](assets/examples/variational-memo/main.tex) and [five-page PDF](assets/examples/variational-memo/preview.pdf) demonstrate a research memo with numerical examples.
 - [Full review PDF](assets/examples/euler-lagrange/paper-diff.pdf) compares the edited text with the previous brachistochrone lesson. Run `python3 ../worked-paper/build.py --previous ../worked-paper/previous` to reproduce it.

@@ -1,22 +1,17 @@
-"""Check text, outline, typeset appearance and examples against the original."""
+"""Check the worked article, its optional review and the six numerical examples."""
 from pathlib import Path
 import contextlib, io, os, runpy
 import fitz
 
+
+def text(page):
+    return "".join(page.get_text().split())
+
+
 os.chdir(Path(__file__).resolve().parents[1])
-original = fitz.open("tests/reference.pdf")
 current = fitz.open("build/main.pdf")
-assert len(original) == len(current) == 10
-assert current.get_toc() == original.get_toc() and len(current.get_toc()) == 33
-print("10 pages, 33 matching bookmarks")
-for old, new in zip(original, current):
-    text = lambda p: "".join(p.get_text().split())
-    assert text(old) == text(new), new.number+1
-    a, b = [p.get_pixmap(dpi=120, colorspace=fitz.csGRAY) for p in (old, new)]
-    assert a.width == b.width and a.height == b.height
-    diff = sum(x != y for x, y in zip(a.samples, b.samples))
-    print(f"Page {new.number+1}: same text, {diff} changed grayscale pixels of {a.width*a.height}")
-    assert diff == 0, "Rendering differs from reference. Check TeX and PyMuPDF versions."
+assert len(current) == 10 and len(current.get_toc()) == 33
+print("10 pages, 33 bookmarks")
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
     env = {}
@@ -31,12 +26,18 @@ assert [round(env["G"](.8,n),6) for n in (4,16,64,2000)]==[.596420,.596457,.5964
 assert abs(env["G"](0)-2/(9.81**.5))<1e-12
 print("All six examples passed. Cycloid ends at (1,1).")
 
+documents = [current]
 if Path("build/paper-diff.pdf").exists():
-    review=fitz.open("build/paper-diff.pdf")
-    assert [(a,b) for a,b,c in current.get_toc()]==[(a,b) for a,b,c in review.get_toc()]
-    for doc in [current,review]:
-        body="".join(text(p) for p in doc)
-        for key in ["0.1导读","回到开头的比赛","图1.1.1.1","图1.1.3.1","每一段的用时","代码1.2.1.1","代码1.3.1.1","代码1.3.4.1","代码1.4.3.1","图1.4.3.2","图2.1.2.1","代码2.1.2.2","代码2.3.2.1","0.5829"]:
-            assert key in body,key
-        assert "零秒" in body and "不能忽略倾斜" in body
-    print("Both derivations, all captions and the vertical track example verified.")
+    review = fitz.open("build/paper-diff.pdf")
+    assert [row[:2] for row in current.get_toc()] == [row[:2] for row in review.get_toc()]
+    documents.append(review)
+
+for doc in documents:
+    body = "".join(text(page) for page in doc)
+    for key in [
+        "0.1导读", "回到开头的比赛", "图1.1.1.1", "图1.1.3.1", "每一段的用时",
+        "代码1.2.1.1", "代码1.3.1.1", "代码1.3.4.1", "代码1.4.3.1", "图1.4.3.2",
+        "图2.1.2.1", "代码2.1.2.2", "代码2.3.2.1", "0.5829", "零秒", "不能忽略倾斜",
+    ]:
+        assert key in body, (doc.name, key)
+    print(f"{doc.name}: derivations, captions and vertical track example verified.")

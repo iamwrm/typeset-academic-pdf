@@ -1,4 +1,4 @@
-"""Create an editable, self-contained XeLaTeX project in a new directory."""
+"""Create an editable, self-contained Tectonic project in a new directory."""
 from pathlib import Path
 import argparse
 import shutil
@@ -6,7 +6,7 @@ import shutil
 assets = Path(__file__).resolve().parents[1] / "assets"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("destination", type=Path)
-parser.add_argument("--example", choices=["minimal", "euler-lagrange"])
+parser.add_argument("--example", choices=["minimal", "euler-lagrange", "variational-memo"])
 parser.add_argument("--system-cjk", action="store_true",
                     help="Use the installed full Noto Serif CJK SC for new Chinese text.")
 args = parser.parse_args()

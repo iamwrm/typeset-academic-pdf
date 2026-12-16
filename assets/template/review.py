@@ -1,7 +1,7 @@
 """Compare two trusted, structured article projects. Keep review files separate."""
 from pathlib import Path
 from difflib import SequenceMatcher
-import argparse, os, re, subprocess
+import argparse, os, re
 
 def diff(a, b):
     return SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
@@ -330,10 +330,5 @@ if __name__=='__main__':
     else:
         content=full_review(previous,root)
     tex.write_text(content,encoding='utf8')
-    for _ in range(1 if side else 2):
-        subprocess.run(['xelatex','-no-shell-escape','-file-line-error','-interaction=batchmode',
-                        '-halt-on-error','-output-directory=build',str(tex)],check=True)
-    for line in (out/(job+'.log')).read_text(errors='replace').splitlines():
-        if any(k in line for k in ('Missing character','Overfull','undefined references')):
-            raise SystemExit(line)
-    print((out/(job+'.pdf')).resolve())
+    from build import compile_tex
+    compile_tex(tex)

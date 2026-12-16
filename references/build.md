@@ -1,25 +1,38 @@
-# Build and fonts
+# Build with Tectonic
 
-Use a standard TeX Live installation with XeLaTeX, article, geometry, unicode-math, fontspec, hyperref, fancyvrb, TikZ and Latin Modern. Python's standard library suffices for project creation and compilation. The compiler runs twice to resolve the outline and cross-references. On failure inspect build/main.log. In an editor select main.tex as the root and XeLaTeX as the engine.
+Use Python 3.9+ and stock Tectonic on PATH. Check `tectonic --version` in the same shell as Python. The shipped previews were built with Tectonic 0.17.0. The first build downloads the required TeX resources into Tectonic’s cache.
+
+All examples share the scripts, layout and fonts in `assets/template/`. Run the generator from the skill directory and build the resulting project.
+
+```sh
+python3 scripts/create.py ../memo --example variational-memo
+python3 ../memo/build.py
+```
+
+Tectonic handles reruns for references and bookmarks. The scripts save logs in `build/` and reject reported missing characters, overfull boxes, unresolved references or citations, and duplicate labels. A failed run can leave an earlier successful PDF in place. Check the exit status and inspect the rendered pages.
+
+## Check the examples
+
+With PyMuPDF installed, run `python3 scripts/verify_tectonic.py`. It builds three fresh projects and the full revision proof. It checks page counts and dimensions, bookmarks, whitespace-normalized text and vector drawing counts and bounds (1 pt tolerance). The script reports grayscale pixel differences at 120 dpi. Add `--strict-pixels` to require exact 120 dpi grayscale and 300 dpi RGB matches.
+
+The three `preview.pdf` files and `euler-lagrange/paper-diff.pdf` under `assets/examples/` are the only PDF references. Successful builds go to `output/pdf/`. Review intended changes before replacing the corresponding references.
+
+## Check the mathematics
+
+In a generated `euler-lagrange` project, install `tests/requirements.txt` in a virtual environment. Run `python3 tests/verify.py` after compiling. It runs the six trusted Python snippets in order, checks their results and verifies the article’s outline and captions. If `build/paper-diff.pdf` is present, it also checks the proof against the article.
 
 ## Font coverage
 
-The compact Noto Serif CJK SC subsets cover the starter and both samples. For a new Chinese text, use the full family with --system-cjk. To switch an existing generated project, create full-cjk.tex next to main.tex containing:
+The compact Noto Serif CJK SC subsets cover the starter and all three samples. They were generated from face 2 of the two TTCs listed in `fonts/ORIGINAL-SHA256.txt` with FontTools 4.69.1, keeping the original font bounding boxes (`recalcBBoxes=False`) for Poppler and the U+2011 mapping for text extraction. For new Chinese text, use the full family with `--system-cjk`. To switch an existing project, create `full-cjk.tex` next to `main.tex` with this line.
 
 ```tex
 \setmainfont{Noto Serif CJK SC}[Scale=.955]
 ```
 
-Alternatively place full licensed OTFs in fonts/ and use:
+For local OTF files, place both weights in `fonts/` and use this line instead.
 
 ```tex
 \setmainfont{NotoSerifCJKsc-Regular.otf}[Path=fonts/,BoldFont=NotoSerifCJKsc-Bold.otf,Scale=.955]
 ```
 
-Use [Noto Serif CJK](https://github.com/notofonts/noto-cjk/tree/main/Serif) or the Debian fonts-noto-cjk package. ORIGINAL-SHA256.txt identifies the source TTC files used for subsetting, face 2. The included Latin Modern Roman, Latin Modern Math and Noto Sans Mono files load by path. Preserve the licenses when distributing fonts. To verify bundled files, run `sha256sum -c SHA256SUMS` from the skill directory before editing.
-
-## Worked example only
-
-In the generated euler-lagrange project, install the optional tests/requirements.txt in a virtual environment and run `python3 tests/verify.py` after compiling. This compares the ten pages and numbered outline against the numbered reference, checks grayscale rendering at 120 dpi and runs the six trusted Python snippets in order. Run check after perturb, and compare after solve. Different TeX or rendering versions can change pixels.
-
-The historical single-removal experiments are in tests/results.tsv. To repeat them with the original system font families installed, run `python3 tests/ablate.py`. The test fixture tests/original.tex is specific to that paper. For a new paper, check the actual requested structure and content.
+Use [Noto Serif CJK](https://github.com/notofonts/noto-cjk/tree/main/Serif) or the Debian fonts-noto-cjk package. The included Latin Modern Roman, Latin Modern Math and Noto Sans Mono files load by path. Preserve the licenses when distributing fonts. To verify the bundled files from the skill directory, use `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
