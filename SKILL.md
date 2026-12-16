@@ -7,6 +7,10 @@ description: Create or revise academic PDF articles, lecture notes and technical
 
 Work from the user's material. Preserve the requested language, notation, claims and references. Choose the subject from the request. Treat the sample articles as independent demonstrations.
 
+## Standalone manuscripts
+
+For a repository that should contain only a manuscript and its PDF, use the [GitHub uvx command](README.md) with `academic-pdf paper.tex`. Use `--init` only for a new source. Include `\input{layout}` in the preamble and pass any extra files with `--include`. Use the full project workflow below for editable templates and revision proofs.
+
 ## Start a new document
 
 Use Python 3.9+ and stock Tectonic on PATH. Run the following command from the skill directory, replacing the destination with a new writable path outside it. For new Chinese prose, use an installed full Noto Serif CJK SC family.
@@ -27,7 +31,7 @@ Edit the generated main.tex. Replace both titles, PDF metadata and all placehold
 
 ## Revise an existing article
 
-- Before editing, preserve the last accepted source, including sections and listings. Work on a separate copy. Place the updated build.py, review.py and revision.tex from assets/template in the new project.
+- Before editing, preserve the last accepted source, including sections and listings. Work on a separate copy. Place the updated build.py, review.py, _resources.py and revision.tex from assets/template in the new project.
 - For revisions run `python3 ../article/build.py --previous ../accepted`. Deliver build/main.pdf and build/paper-diff.pdf with the portable ZIP. Keep one integrated manuscript. Merge related explanatory notes into its relevant sections unless separate documents are requested. Use A+B on the entire article. Retain the title, every unchanged section, figures, listings, equation numbering, bookmarks and cross-references. Never substitute a changes-only extract for the full review. Use A for short prose edits and B for formulas, line-level code, longer passages and section additions or removals.
 - Only when the user explicitly requests C or a side-by-side comparison, append `--side-by-side` and include build/paper-side.pdf as an extra. Do not carry the flag forward.
 - For first editions build only the clean PDF. When prior source is unavailable, request it or manually compare verified changes in the PDFs. Read [Revision workflow](references/revisions.md) for limitations and fallback steps. Check unsupported structures manually. Never present a partial report as a complete comparison.

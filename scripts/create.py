@@ -15,7 +15,7 @@ if dest.exists():
     parser.error("Choose a new directory. Existing files are never overwritten.")
 if assets.parent in dest.parents:
     parser.error("Choose a destination outside the skill.")
-shutil.copytree(assets / "template", dest)
+shutil.copytree(assets / "template", dest, ignore=shutil.ignore_patterns("__init__.py", "__pycache__"))
 if args.example:
     shutil.copytree(assets / "examples" / args.example, dest, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("preview.pdf", "paper-diff.pdf", "paper-side.pdf"))

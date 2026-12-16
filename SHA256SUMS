@@ -1,4 +1,5 @@
-08806c3dcbbf0aa179be466725a111a2ba6c38541851569c024a2db891dfa2bb  ./SKILL.md
+108806d7a6c056eb3a5274150d8e8770d7dbad03aaeafc36348c15deb36bec00  ./README.md
+a2e42182dbaf25359573475a942e3278f4e432aacef5e57f4f8d45c06f04dfb1  ./SKILL.md
 24087c1e473af70cd6482ddf910598118faabf507eb356fc147f37e19c6f03d3  ./assets/examples/euler-lagrange/examples/check.py
 fed02710f93bc139aed81d180d5a2b5f08b9dd7fe219f8e77cacb73e98cb07f7  ./assets/examples/euler-lagrange/examples/compare.py
 f1a46c2a4e75435ec4cc0a8252ea5a95c0c79dbdce90faff96059f97aef0fdc2  ./assets/examples/euler-lagrange/examples/cost.py
@@ -43,7 +44,9 @@ c1a7e720cf8906723afbf0957d84f1cc13b427e6e39b10d35bb4ca8a4ec49aba  ./assets/examp
 e0623a77d5b088accccd7556ed3c80753654a4496f8b9e22fd6a5b40c2d5fe82  ./assets/examples/variational-memo/examples/fixedpoint.py
 16f97b3eb91cbbf3fc9095f34f0c70c04047ee88fab62aab477884066b146db4  ./assets/examples/variational-memo/main.tex
 14f365125a1c3c2182f97f07096e1a2b7a235065191d2d0e48e10c6eaae5668b  ./assets/examples/variational-memo/preview.pdf
-4d95678a1d4966fccd1e01dabcccf6ddb3fa161a03013b99559ecf9404d5c63b  ./assets/template/build.py
+29394016b7e8789ff5b250f7f94de3914cba894f8f71a20ad92542b131a75ef7  ./assets/template/__init__.py
+154c60531a4d4ad0ed1f4b98337fc76e0d675e371ea54f753ba1eccf9b250b73  ./assets/template/_resources.py
+c9aef3ee4cedaedd43ec8c0070962d4a99af98b961d2cf40b447c81c2b926499  ./assets/template/build.py
 49ea6cb9257bbee0a3979c48a774cd221550ac1c20c95549efe45fc99cc18050  ./assets/template/fonts/GUST-FONT-LICENSE.TXT
 6b692c4b6d15ccf59f1c1fe8d11cb8a92f51960f3e9f1f523781755a3af7e29f  ./assets/template/fonts/NotoSansMono-Regular.ttf
 e5fcf0be31a3484ac6b183084c59409737c819d610a6d2487670bbc8c03487f9  ./assets/template/fonts/ORIGINAL-SHA256.txt
@@ -59,9 +62,13 @@ e5fcf0be31a3484ac6b183084c59409737c819d610a6d2487670bbc8c03487f9  ./assets/templ
 e6be218ae83e61aa8a29990d3cdc401c678c1962188cb9a4a8b6359e4f5e5870  ./assets/template/fonts/lmroman12-regular.otf
 5ab94ea3a77ee85d691b2a83e54e32607c36253595693582bdc5c55ea588f846  ./assets/template/layout.tex
 0df208cc3b760596c0a323d34bc33d632cbb43f963324f90b44ea6eb3cebc75e  ./assets/template/main.tex
-c3ed7b63d6ac3019c19041099910667f8f01abefa5f413b9014bc4397c6e389c  ./assets/template/review.py
+b5bf9d8bfe5338611389db5ce15ee3c1f970cf9e51cda34a52f7d5c638a9d137  ./assets/template/review.py
 cd010f9b78f4d1815b6de561190162896936054219f5974d51669f64d25828c3  ./assets/template/revision.tex
-26964cf0f5d05b5c6264789ed3a3d189fb919e4192b81513955963778828d885  ./references/build.md
+8447def4e41d008fa40d71beb6b74aa01749a61e7a49f00728ecc24458d25085  ./pyproject.toml
+171e5ba83d27461be273769bdc4d978305f73c6912fc28983288f97c3aaabcd1  ./references/build.md
 452df216e7b497e233647677dfbe28ffe9ca2053961f00f0480edd75015a8edc  ./references/revisions.md
-e751d82b6421832049e0476ffef70754ec5b11b919804c4707f6cd394aff3981  ./scripts/create.py
+9c31a51e98ae263b6280954e647e52d78dc619b6848c262b71d82dff32d4db3c  ./scripts/create.py
 eb82b8dde0ca90ffcf99ecb76e21a6a14872136e02d7b954a1c38a39dd58673f  ./scripts/verify_tectonic.py
+7335c23dc43c4e7ac1ddb68bc0d96d24e874c661e62910351a1ff2bd4df91f4e  ./src/typeset_academic_pdf/__init__.py
+8f400c1a2eed6c924f2e9226db47ad69bc2240063abb7761f857783e74432e88  ./src/typeset_academic_pdf/cli.py
+bcebeff39c4012d79805bf5be9f01348b7f69bdd3a759c0e566afc891de134a1  ./tests/test_portable.py

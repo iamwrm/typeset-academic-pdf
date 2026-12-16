@@ -331,4 +331,7 @@ if __name__=='__main__':
         content=full_review(previous,root)
     tex.write_text(content,encoding='utf8')
     from build import compile_tex
-    compile_tex(tex)
+    try:
+        print(compile_tex(tex))
+    except RuntimeError as error:
+        raise SystemExit(str(error))

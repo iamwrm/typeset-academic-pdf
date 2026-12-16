@@ -1,5 +1,9 @@
 # Build with Tectonic
 
+For a standalone .tex file in another repository, follow the [uvx and Python guide](../README.md). The packaged command supplies its own Tectonic binary and compiles in a temporary directory.
+
+## Full projects
+
 Use Python 3.9+ and stock Tectonic on PATH. Check `tectonic --version` in the same shell as Python. The shipped previews were built with Tectonic 0.17.0. The first build downloads the required TeX resources into Tectonic’s cache.
 
 All examples share the scripts, layout and fonts in `assets/template/`. Run the generator from the skill directory and build the resulting project.
