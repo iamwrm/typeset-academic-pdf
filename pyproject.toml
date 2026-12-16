@@ -24,7 +24,7 @@ packages = ["typeset_academic_pdf", "typeset_academic_pdf.template"]
 
 [tool.setuptools.package-dir]
 typeset_academic_pdf = "src/typeset_academic_pdf"
-"typeset_academic_pdf.template" = "assets/template"
+"typeset_academic_pdf.template" = "template"
 
 [tool.setuptools.package-data]
-"typeset_academic_pdf.template" = ["*.tex", "fonts/*.txt", "fonts/*.ttf", "fonts/*.otf"]
+"typeset_academic_pdf.template" = ["*.tex", "fonts/*.txt", "fonts/*.TXT", "fonts/*.ttf", "fonts/*.otf"]

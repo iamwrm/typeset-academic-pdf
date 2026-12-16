@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse
 import shutil
 
-assets = Path(__file__).resolve().parents[1] / "assets"
+ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("destination", type=Path)
 parser.add_argument("--example", choices=["minimal", "euler-lagrange", "variational-memo"])
@@ -13,11 +13,11 @@ args = parser.parse_args()
 dest = args.destination.resolve()
 if dest.exists():
     parser.error("Choose a new directory. Existing files are never overwritten.")
-if assets.parent in dest.parents:
+if ROOT in dest.parents:
     parser.error("Choose a destination outside the skill.")
-shutil.copytree(assets / "template", dest, ignore=shutil.ignore_patterns("__init__.py", "__pycache__"))
+shutil.copytree(ROOT / "template", dest, ignore=shutil.ignore_patterns("__init__.py", "__pycache__"))
 if args.example:
-    shutil.copytree(assets / "examples" / args.example, dest, dirs_exist_ok=True,
+    shutil.copytree(ROOT / "examples" / args.example, dest, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("preview.pdf", "paper-diff.pdf", "paper-side.pdf"))
 if args.system_cjk:
     (dest / "full-cjk.tex").write_text(

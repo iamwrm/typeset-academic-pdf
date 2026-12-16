@@ -31,7 +31,7 @@ Edit the generated main.tex. Replace both titles, PDF metadata and all placehold
 
 ## Revise an existing article
 
-- Before editing, preserve the last accepted source, including sections and listings. Work on a separate copy. Place the updated build.py, review.py, _resources.py and revision.tex from assets/template in the new project.
+- Before editing, preserve the last accepted source, including sections and listings. Work on a separate copy. Place the updated build.py, review.py, _resources.py and revision.tex from [`template/`](template/) in the new project.
 - For revisions run `python3 ../article/build.py --previous ../accepted`. Deliver build/main.pdf and build/paper-diff.pdf with the portable ZIP. Keep one integrated manuscript. Merge related explanatory notes into its relevant sections unless separate documents are requested. Use A+B on the entire article. Retain the title, every unchanged section, figures, listings, equation numbering, bookmarks and cross-references. Never substitute a changes-only extract for the full review. Use A for short prose edits and B for formulas, line-level code, longer passages and section additions or removals.
 - Only when the user explicitly requests C or a side-by-side comparison, append `--side-by-side` and include build/paper-side.pdf as an extra. Do not carry the flag forward.
 - For first editions build only the clean PDF. When prior source is unavailable, request it or manually compare verified changes in the PDFs. Read [Revision workflow](references/revisions.md) for limitations and fallback steps. Check unsupported structures manually. Never present a partial report as a complete comparison.
@@ -57,7 +57,7 @@ python3 scripts/create.py ../memo --example variational-memo
 python3 ../memo/build.py
 ```
 
-- [Minimal source](assets/examples/minimal/main.tex) and [one-page PDF](assets/examples/minimal/preview.pdf) introduce the arithmetic mean through a quadratic loss and a Python check.
-- [Full source](assets/examples/euler-lagrange/main.tex) and [ten-page PDF](assets/examples/euler-lagrange/preview.pdf) demonstrate bilingual headings, modular sections, TikZ and external code.
-- [Variational memo](assets/examples/variational-memo/main.tex) and [five-page PDF](assets/examples/variational-memo/preview.pdf) demonstrate a research memo with numerical examples.
-- [Full review PDF](assets/examples/euler-lagrange/paper-diff.pdf) compares the edited text with the previous brachistochrone lesson. Run `python3 ../worked-paper/build.py --previous ../worked-paper/previous` to reproduce it.
+- [Minimal source](examples/minimal/main.tex) and [one-page PDF](examples/minimal/preview.pdf) introduce the arithmetic mean through a quadratic loss and a Python check.
+- [Full source](examples/euler-lagrange/main.tex) and [ten-page PDF](examples/euler-lagrange/preview.pdf) demonstrate bilingual headings, modular sections, TikZ and external code.
+- [Variational memo](examples/variational-memo/main.tex) and [five-page PDF](examples/variational-memo/preview.pdf) demonstrate a research memo with numerical examples.
+- [Full review PDF](examples/euler-lagrange/paper-diff.pdf) compares the edited text with the previous brachistochrone lesson. Run `python3 ../worked-paper/build.py --previous ../worked-paper/previous` to reproduce it.

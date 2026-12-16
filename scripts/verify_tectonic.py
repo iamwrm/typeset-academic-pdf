@@ -59,7 +59,7 @@ def main():
             for ref, job in files.items():
                 pdf = project / "build" / (job + ".pdf")
                 filename = name + ("" if job == "main" else "-" + job) + ".pdf"
-                compare(ROOT / "assets/examples" / name / (ref + ".pdf"), pdf, args.strict_pixels)
+                compare(ROOT / "examples" / name / (ref + ".pdf"), pdf, args.strict_pixels)
                 outputs.append((pdf, filename))
         args.output.mkdir(parents=True, exist_ok=True)
         for pdf, filename in outputs:

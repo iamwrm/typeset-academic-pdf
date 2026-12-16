@@ -87,7 +87,7 @@ print(pdf)
 
 ## 完整项目和测试
 
-需要可编辑的模板、源码目录或修订对照稿时，参阅 [构建说明](references/build.md) 和 [修订流程](references/revisions.md)。三篇示例和修订稿的回归测试使用同一份 [公共模板](assets/template/)。在本仓库根目录可运行以下测试。
+需要可编辑的模板、源码目录或修订对照稿时，参阅 [构建说明](references/build.md) 和 [修订流程](references/revisions.md)。[三篇示例](examples/)和修订稿的回归测试使用同一份 [公共模板](template/)。在本仓库根目录可运行以下测试。
 
 ```sh
 uv run --no-project --with-editable . python -m unittest discover -s tests

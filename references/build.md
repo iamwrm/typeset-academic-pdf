@@ -6,7 +6,7 @@ For a standalone .tex file in another repository, follow the [uvx and Python gui
 
 Use Python 3.9+ and stock Tectonic on PATH. Check `tectonic --version` in the same shell as Python. The shipped previews were built with Tectonic 0.17.0. The first build downloads the required TeX resources into Tectonic’s cache.
 
-All examples share the scripts, layout and fonts in `assets/template/`. Run the generator from the skill directory and build the resulting project.
+All [examples](../examples/) share the scripts, layout and fonts in [`template/`](../template/). Run the generator from the repository root and build the resulting project.
 
 ```sh
 python3 scripts/create.py ../memo --example variational-memo
@@ -19,7 +19,7 @@ Tectonic handles reruns for references and bookmarks. The scripts save logs in `
 
 With PyMuPDF installed, run `python3 scripts/verify_tectonic.py`. It builds three fresh projects and the full revision proof. It checks page counts and dimensions, bookmarks, whitespace-normalized text and vector drawing counts and bounds (1 pt tolerance). The script reports grayscale pixel differences at 120 dpi. Add `--strict-pixels` to require exact 120 dpi grayscale and 300 dpi RGB matches.
 
-The three `preview.pdf` files and `euler-lagrange/paper-diff.pdf` under `assets/examples/` are the only PDF references. Successful builds go to `output/pdf/`. Review intended changes before replacing the corresponding references.
+The three `preview.pdf` files and `euler-lagrange/paper-diff.pdf` under `examples/` are the only PDF references. Successful builds go to `output/pdf/`. Review intended changes before replacing the corresponding references.
 
 ## Check the mathematics
 
