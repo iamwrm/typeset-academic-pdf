@@ -1,4 +1,4 @@
-# typeset-academic-pdf
+# academic-pdf
 
 在任意仓库里用 [uv](https://docs.astral.sh/uv/guides/tools/) 和 Tectonic 排版中文或双语论文。最小项目只有 `paper.tex` 和 `paper.pdf`。模板、字体和编译中间文件都在项目目录外。
 
@@ -7,7 +7,7 @@
 把这段提示词发给稿件仓库里的 Agent。新建稿件时附上正文，已有稿件则把 `paper.tex` 和 `paper.pdf` 换成实际文件名。
 
 ```text
-请用 GitHub 上的 iamwrm/typeset-academic-pdf 和 Tectonic 把我的稿件排版成 paper.pdf。
+请用 GitHub 上的 iamwrm/academic-pdf 和 Tectonic 把我的稿件排版成 paper.pdf。
 
 如果已有 paper.tex，请保留原文，只按我的要求修改。否则用我提供的内容新建 paper.tex。
 使用 article 文档类，在导言区写入 \input{layout}。把正文、公式、图表和参考文献
@@ -15,7 +15,7 @@
 
 在稿件目录用 uvx 直接从 GitHub 调用固定版本的编译工具。
 
-uvx --from 'git+https://github.com/iamwrm/typeset-academic-pdf.git@v0.1.0' academic-pdf paper.tex
+uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@v0.1.1' academic-pdf paper.tex
 
 本次只允许新增或修改 paper.tex 和 paper.pdf。不要把模板、字体、脚本、虚拟环境
 或编译中间文件留在仓库里。保留其他已有文件和改动。
@@ -27,18 +27,18 @@ uvx --from 'git+https://github.com/iamwrm/typeset-academic-pdf.git@v0.1.0' acade
 在稿件仓库里运行以下命令。已有稿件请跳过带 `--init` 的一行。
 
 ```sh
-TOOL='git+https://github.com/iamwrm/typeset-academic-pdf.git@v0.1.0'
+TOOL='git+https://github.com/iamwrm/academic-pdf.git@v0.1.1'
 uvx --from "$TOOL" academic-pdf --init paper.tex
 # 编辑 paper.tex 后重新编译
 uvx --from "$TOOL" academic-pdf paper.tex
 ```
 
-`--init` 创建一份可编辑的示例并编译，遇到同名源文件会退出。编译成功后才替换 PDF。用 `-o reports/final.pdf` 指定输出路径。需要固定到某次提交时，把 `@v0.1.0` 换成 `@` 加完整提交哈希。
+`--init` 创建一份可编辑的示例并编译，遇到同名源文件会退出。编译成功后才替换 PDF。用 `-o reports/final.pdf` 指定输出路径。需要固定到某次提交时，把 `@v0.1.1` 换成 `@` 加完整提交哈希。
 
 经常使用时，可以在机器上安装一次，之后在任意目录调用。
 
 ```sh
-uv tool install 'git+https://github.com/iamwrm/typeset-academic-pdf.git@v0.1.0'
+uv tool install 'git+https://github.com/iamwrm/academic-pdf.git@v0.1.1'
 academic-pdf paper.tex
 ```
 
@@ -68,7 +68,7 @@ academic-pdf paper.tex --include sections/method.tex --include figures/plot.pdf
 ```python
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["typeset-academic-pdf @ git+https://github.com/iamwrm/typeset-academic-pdf.git@v0.1.0"]
+# dependencies = ["typeset-academic-pdf @ git+https://github.com/iamwrm/academic-pdf.git@v0.1.1"]
 # ///
 import sys
 from typeset_academic_pdf import build_pdf

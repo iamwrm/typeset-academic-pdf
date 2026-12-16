@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "typeset-academic-pdf"
-version = "0.1.0"
+version = "0.1.1"
 description = "Build a standalone academic LaTeX manuscript with Tectonic and bundled fonts"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -13,7 +13,7 @@ classifiers = ["Private :: Do Not Upload"]
 dependencies = ["tecto==0.17.0"]
 
 [project.urls]
-Repository = "https://github.com/iamwrm/typeset-academic-pdf"
+Repository = "https://github.com/iamwrm/academic-pdf"
 
 [project.scripts]
 academic-pdf = "typeset_academic_pdf.cli:main"
