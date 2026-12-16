@@ -1,6 +1,6 @@
 ---
 name: academic-pdf
-description: Create or revise academic PDF articles, lecture notes and technical handouts using Tectonic. Use for formal Chinese or bilingual typesetting with numbered sections, searchable mathematics, vector diagrams, code listings and an editable source project. Use for marked revisions with red deletions, green additions and optional side-by-side proofs.
+description: Create or revise academic PDF articles, lecture notes, technical handouts and prompt memos using Tectonic. Use for formal Chinese or bilingual typesetting, searchable mathematics, vector diagrams, code listings and categorized user-agent transcripts with reusable text attachments. Use for marked revisions with red deletions, green additions and optional side-by-side proofs.
 ---
 
 # Academic PDF typesetting
@@ -9,7 +9,11 @@ Work from the user's material. Preserve the requested language, notation, claims
 
 ## Standalone manuscripts
 
-For a repository that should contain only a manuscript and its PDF, use the [GitHub uvx command](README.md) with `academic-pdf paper.tex`. Use `--init` only for a new source. Include `\input{layout}` in the preamble and pass any extra files with `--include`. Use the full project workflow below for editable templates and revision proofs.
+For a repository that should contain only a manuscript and its PDF, use the [GitHub uvx command](README.md) with `academic-pdf paper.tex`. Use `--init` only for a new article. Include `\input{layout}` for articles and pass any extra files with `--include`. Use the full project workflow below for editable templates and revision proofs.
+
+## Prompt memos
+
+For a transcript, follow the [prompt memo example](examples/prompt-memo/main.tex) and use the GitHub `main` branch. Load `\input{memo-layout}` once. Set `\title` and `\date`, then start the body with `\tableofcontents`. Use `\section` for topics, `\subsection` for categories and `\Cue` for individual bookmarks. Keep each `User` and `Agent` environment in the main file, with the opening and closing markers on separate lines. Preserve the original text, Markdown and indentation verbatim. Place editorial notes outside the conversation with `\MemoNote{...}`. Check the contents links and the embedded UTF-8 text files before sharing.
 
 ## Start a new document
 
@@ -44,7 +48,7 @@ Deliver the finished PDF. If source is requested, include the generated project 
 
 ## Reproduce the examples
 
-With PyMuPDF installed, run `python3 scripts/verify_tectonic.py` to check all three examples and the full review against the Tectonic previews. For individual projects, run a pair from the skill directory, choosing fresh destinations. The examples use the bundled font subsets without a system Noto installation.
+With PyMuPDF installed, run `python3 scripts/verify_tectonic.py` to check all four examples and the full review against the Tectonic previews. For individual projects, run a pair from the skill directory, choosing fresh destinations. The examples use the bundled font subsets without a system Noto installation.
 
 ```sh
 python3 scripts/create.py ../short-note --example minimal
@@ -55,9 +59,13 @@ python3 ../worked-paper/build.py
 
 python3 scripts/create.py ../memo --example variational-memo
 python3 ../memo/build.py
+
+python3 scripts/create.py ../prompts --example prompt-memo
+python3 ../prompts/build.py
 ```
 
 - [Minimal source](examples/minimal/main.tex) and [one-page PDF](examples/minimal/preview.pdf) introduce the arithmetic mean through a quadratic loss and a Python check.
 - [Full source](examples/euler-lagrange/main.tex) and [ten-page PDF](examples/euler-lagrange/preview.pdf) demonstrate bilingual headings, modular sections, TikZ and external code.
 - [Variational memo](examples/variational-memo/main.tex) and [five-page PDF](examples/variational-memo/preview.pdf) demonstrate a research memo with numerical examples.
+- [Prompt memo](examples/prompt-memo/main.tex) and [three-page PDF](examples/prompt-memo/preview.pdf) group twelve exchanges into six categories and attach each message as plain text.
 - [Full review PDF](examples/euler-lagrange/paper-diff.pdf) compares the edited text with the previous brachistochrone lesson. Run `python3 ../worked-paper/build.py --previous ../worked-paper/previous` to reproduce it.

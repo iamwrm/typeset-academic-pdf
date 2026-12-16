@@ -1,0 +1,156 @@
+% 用 \section 开新篇，\subsection 按用途分类，\Cue 给一轮问答加书签。
+% User 和 Agent 的起止标记各占一行。中间直接粘贴原文，保存为 UTF-8。
+% uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@main' academic-pdf main.tex
+% 在 Mac 上复制原文时，把 n=2 改成发言序号。
+% awk -v n=2 '/^\\begin\{(User|Agent)\}\r?$/ && !r {r=$0; sub(/begin/,"end",r); i++; next} $0==r && r {r=""; next} r && i==n' main.tex | pbcopy
+\documentclass[11pt,a4paper]{article}
+\input{memo-layout}
+\title{提示词备忘录}
+\date{2026.12.16}
+\hypersetup{pdfauthor={academic-pdf},pdfsubject={排版对话}}
+
+\begin{document}
+\tableofcontents
+
+\section{编译时间}
+
+\subsection{比较重编耗时}
+\Cue{原稿没改}
+\begin{User}
+我想在 README 里写「编译快了 37 倍」，这样说准确吗？
+\end{User}
+
+\begin{Agent}
+得加上「未改稿」这个条件。在 Mac 上用已安装的工具重编单页样例，耗时从 1149 毫秒降到了 31 毫秒。原稿和 PDF 都没变，工具核对完文件就能直接返回上次的结果。
+\end{Agent}
+
+\Cue{只改一个词}
+\begin{User}
+如果我只改了一个词，也得重新排版吗？
+\end{User}
+
+\begin{Agent}
+要。我把「因此」换成「所以」，旧版用了 1148 毫秒，新版用了 658 毫秒，速度是原来的 1.74 倍。这次书签和交叉引用都没变，工具可以沿用上次的记录，少做一轮排版。
+\end{Agent}
+
+\subsection{说明提速条件}
+\Cue{用 uvx 编译}
+\begin{User}
+我用 uvx 从 GitHub 直接运行，也只要 31 毫秒吗？
+\end{User}
+
+\begin{Agent}
+还得算上 uvx 启动和解析版本的时间。重编同一份未改的稿子，用版本标签调用花了 1.55 秒。换成同一版本的完整提交哈希后，只用了 89 毫秒。如果经常编译，建议把工具装在本机。
+\end{Agent}
+
+\Cue{写进 README}
+\begin{User}
+帮我写成一句话吧，我想直接放到项目首页。
+\end{User}
+
+\begin{Agent}
+在 Mac 上用已安装的命令行工具重编单页样例，原文不变时提速约 37 倍，改动一个词后提速约 1.7 倍。
+\end{Agent}
+
+\MemoNote{在 macOS 上用单页稿对比 \texttt{v0.2.0} 和 \texttt{v0.3.0}，各运行五次，取中位数。}
+
+\section{排版提示词}
+
+\subsection{新建与修改稿件}
+\Cue{新建稿件}
+\begin{User}
+新仓库里只留 .tex 和 PDF。帮我写一段可复用的提示词。
+\end{User}
+
+\begin{Agent}
+请用 iamwrm/academic-pdf 和 Tectonic 排版我随后提供的正文。
+用 article 文档类新建 paper.tex，导言区写 \input{layout}。
+正文、公式和图表都写在这一个文件里。
+用 uvx 从 GitHub 的 main 分支编译，输出 paper.pdf。
+只新增这两个文件，保留原有改动。检查 PDF 后，给我两个路径。
+\end{Agent}
+
+\Cue{只改摘要}
+\begin{User}
+如果已经有稿件，我只想改摘要里的一处措辞呢？
+\end{User}
+
+\begin{Agent}
+请把 paper.tex 摘要中的第一个「因此」换成「所以」。
+如果没找到，先告诉我。不要改动其他文字、公式或排版。
+修改后重新编译 paper.pdf，核对摘要和目录。
+\end{Agent}
+
+\subsection{编译与验收}
+\Cue{编译命令}
+\begin{User}
+我已经在稿件目录了，终端里运行哪条命令？
+\end{User}
+
+\begin{Agent}
+uvx --from \
+  'git+https://github.com/iamwrm/academic-pdf.git@main' \
+  academic-pdf paper.tex
+\end{Agent}
+
+\Cue{交稿前检查}
+\begin{User}
+给我一份能贴进 Markdown 的验收清单。
+\end{User}
+
+\begin{Agent}
+- [ ] 打开 PDF，检查中文、公式和代码有没有截断。
+- [ ] 点击目录，核对标题、页码和跳转位置。
+- [ ] 确认本次只新增或修改了 paper.tex 和 paper.pdf。
+\end{Agent}
+
+\section{保存对话}
+
+\subsection{整理标题和代码}
+\Cue{添加标题}
+\begin{User}
+我想加一章「数学公式」，下面再分两层。怎么写进目录？
+\end{User}
+
+\begin{Agent}
+把下列三行写在对话环境外，重新编译就能更新目录和书签。
+\section{数学公式}
+\subsection{公式编号}
+\subsubsection{查找漏掉的引用}
+\end{Agent}
+
+\Cue{保留代码和空行}
+\begin{User}
+这段代码有缩进、空行和百分号。放进对话时要转义吗？
+
+```python
+def report(rate):
+    return f"完成度 {rate:.0%}"
+```
+\end{User}
+
+\begin{Agent}
+不用。把原文贴进 User 或 Agent 环境，起止标记各占一行。
+\end{Agent}
+
+\subsection{取回对话原文}
+\Cue{从 PDF 取出原文}
+\begin{User}
+想复用新稿提示词，怎样避开页面折行？
+\end{User}
+
+\begin{Agent}
+看目录的 Agent 栏。以 010 为例，取出 PDF 附件 010-Agent.txt。
+\end{Agent}
+
+\Cue{在 Mac 上复制}
+\begin{User}
+有 .tex 的话，在 Mac 上怎么复制第 10 条发言？
+\end{User}
+
+\begin{Agent}
+在源文件开头找到 pbcopy 命令，把 n=2 换成 n=10。
+去掉行首的 %，在源文件所在目录运行这条命令。
+\end{Agent}
+
+\end{document}

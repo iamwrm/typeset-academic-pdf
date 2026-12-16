@@ -53,6 +53,15 @@ class PortableTests(unittest.TestCase):
         self.assertEqual(build_pdf(self.source, target, include=["parts/one.tex"]), target)
         self.assertTrue(target.read_bytes().startswith(b"%PDF-"))
 
+    def test_standalone_prompt_memo(self):
+        example = Path(__file__).resolve().parents[1] / "examples/prompt-memo/main.tex"
+        self.source.write_bytes(example.read_bytes())
+        pdf = build_pdf(self.source)
+        self.assertTrue(pdf.read_bytes().startswith(b"%PDF-"))
+        self.assertEqual(set(self.folder.iterdir()), {self.source, pdf})
+        with self.assertRaisesRegex(ValueError, "Reserved"):
+            build_pdf(self.source, include=["memo-layout.tex"])
+
     def test_reject_unsafe_paths(self):
         init_source(self.source)
         with self.assertRaises(ValueError):

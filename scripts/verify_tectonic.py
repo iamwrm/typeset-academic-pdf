@@ -1,5 +1,6 @@
 """Rebuild the examples with stock Tectonic and check their content and layout."""
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -15,13 +16,34 @@ else:
     from create import EXAMPLES, ROOT, create
 
 
+def check_transcript(source, pdf):
+    """Page renders cannot detect truncated attachments or lost whitespace."""
+    turns = re.findall(rb"^\\begin\{(User|Agent)\}\r?\n(.*?)^\\end\{\1\}", source.read_bytes(), re.M | re.S)
+    names = set(pdf.embfile_names())
+    if not turns or len(turns) != len(names):
+        raise SystemExit(f"{source}: expected one attachment per message")
+    for i, (role, text) in enumerate(turns, 1):
+        name = f"{i:03}-{role.decode()}.txt"
+        if name not in names or pdf.embfile_get(name) != text:
+            raise SystemExit(f"{source}: missing or changed {name}")
+
+
+def links(page):
+    return [(link.get("nameddest"), link.get("page"), link.get("uri")) for link in page.get_links()]
+
+
 def compare(reference, generated, strict):
     with fitz.open(reference) as old, fitz.open(generated) as new:
         if len(old) != len(new) or old.get_toc() != new.get_toc():
             raise SystemExit(f"{reference}: page count or bookmarks changed")
+        if reference.parent.name == "prompt-memo":
+            for pdf in (old, new):
+                check_transcript(reference.with_name("main.tex"), pdf)
         changed = 0
         for a, b in zip(old, new):
             where = f"{reference} page {a.number + 1}"
+            if links(a) != links(b):
+                raise SystemExit(f"{where}: link targets changed")
             if a.rect != b.rect or "".join(a.get_text().split()) != "".join(b.get_text().split()):
                 raise SystemExit(f"{where}: page size or text changed")
             # Check vector art (including TikZ) while allowing fractional-point rounding.

@@ -1,0 +1,179 @@
+% Prompt memos use the shared fonts and their own headings, transcript and index.
+\input{layout.tex}
+\hypersetup{linktoc=all,bookmarksnumbered=false,bookmarksdepth=3,bookmarksopenlevel=2}
+\geometry{left=26mm,right=26mm,top=24mm,bottom=25mm,footskip=12mm}
+\linespread{1}
+\setlength{\parindent}{0pt}
+\newlength{\Gutter}\setlength{\Gutter}{53pt}
+\newfontfamily\TraceMono{NotoSansMono-Regular.ttf}[Path=fonts/,Scale=.79583]
+
+% 直接读取 UTF-8，保留 Tab 和行尾空格。
+\ExplSyntaxOn
+\cs_generate_variant:Nn \str_set_convert:Nnnn { Nxnn }
+\cs_generate_variant:Nn \seq_set_split:Nnn { NxV }
+\cs_new_protected:Npn \IndexTraces {
+  \str_set_convert:Nxnn \l_tmpa_str
+    { \filedump length\filesize{\jobname.tex}{\jobname.tex} } {utf8/hex} {}
+  \seq_set_split:NxV \l_tmpa_seq {\char_generate:nn{10}{12}} \l_tmpa_str
+  \seq_map_indexed_inline:Nn \l_tmpa_seq
+    { \cs_set:cpn {trace/source/##1} {##2} }
+  \seq_clear:N \l_tmpa_seq \str_clear:N \l_tmpa_str
+  \special{pdf:obj~@tracefiles~[]}
+  \special{pdf:put~@names~<<~/EmbeddedFiles~<<~/Names~@tracefiles~>>~>>}
+}
+\str_new:N \l_trace_hex_str
+\tl_new:N \l_trace_raw_tl
+\cs_new_protected:Npn \AttachTrace {
+  \tl_build_begin:N \l_trace_raw_tl
+  \int_step_inline:nnn {\FirstLine} {\inputlineno-1} {
+    \tl_build_put_right:Nx \l_trace_raw_tl
+      { \use:c{trace/source/##1} \char_generate:nn{10}{12} }
+  }
+  \tl_build_end:N \l_trace_raw_tl
+  \str_set_convert:Nxnn \l_trace_hex_str {\l_trace_raw_tl} {} {utf8/hex}
+  \special{pdf:stream~@txt\arabic{message}~<\l_trace_hex_str>
+    ~<<~/Type~/EmbeddedFile~/Subtype~/text\c_hash_str 2Fplain~>>}
+  \special{pdf:obj~@spec\arabic{message}~<<~/Type~/Filespec~/F~(\TraceFile)
+    ~/EF~<<~/F~@txt\arabic{message}~>>~>>}
+  \special{pdf:put~@tracefiles~(\TraceFile)~@spec\arabic{message}}
+}
+
+% 小字库缺字时先由 academic-pdf 补齐字体。完整字体仍缺的字符显示码位。
+\cs_new_protected:Npn \TraceUnicode #1 {
+  \iffontchar\font`#1\relax
+    \char`#1\relax
+  \else
+    \ifnum\XeTeXcountglyphs\font<10000\relax
+      \char`#1\relax
+    \else
+      \str_set_convert:Nnnn \l_tmpb_str {#1} {} {utf16be/hex}
+      \special{pdf:code~/Span~<<~/ActualText~<FEFF\l_tmpb_str>~>>~BDC}
+      {\TraceMono [U+\int_to_Hex:n{`#1}]}
+      \special{pdf:code~EMC}\allowbreak
+    \fi
+  \fi
+}
+% 半角字符占一格，汉字占两格。Tab 显示为四格，附件仍保留 Tab。
+\int_new:N \l_trace_prev_int
+\cs_new_protected:Npn \TraceChar #1 {
+  \int_case:nnF {`#1} {
+    { 9} { {\TraceMono\prg_replicate:nn{4}{\char32\relax}} \allowbreak }
+    {13} {} {8205} {} {65038} {} {65039} {}
+    {47} { {\TraceMono\char47\relax} \penalty5\relax } % 长路径优先在斜杠后折行
+    {32} { {\TraceMono\char32\relax}
+      \int_compare:nTF {47 < \l_trace_prev_int < 58} {\penalty100\relax} {\allowbreak} }
+  } {
+    \int_compare:nNnTF {`#1} < {128}
+      { {\TraceMono\char`#1\relax} \penalty800\relax }
+      { \TraceUnicode{#1} }
+  }
+  \int_set:Nn \l_trace_prev_int {`#1}
+}
+\cs_new_protected:Npn \TraceText {
+  \noindent\Voice\strut
+  \int_step_inline:nnn {\FirstLine} {\inputlineno-1} {
+    \int_compare:nNnT {##1}>{\FirstLine} {\strut\par\noindent\strut}
+    \int_zero:N \l_trace_prev_int
+    \exp_args:Nv \str_map_function:nN {trace/source/##1} \TraceChar
+  }
+  \strut\par
+}
+\ExplSyntaxOff
+
+% 角色名放在左边。正文保留空行和缩进，长消息自然分页。
+\newcounter{message}
+\makeatletter
+\AtBeginDocument{\hypersetup{pdftitle={\@title}}\IndexTraces}
+\newcommand{\BeginTrace}[1]{%
+  \par\stepcounter{message}\def\Speaker{#1}%
+  \edef\TraceID{\ifnum\value{message}<100 0\fi
+    \ifnum\value{message}<10 0\fi\arabic{message}}%
+  \edef\TraceFile{\TraceID-#1.txt}%
+  \edef\FirstLine{\the\numexpr\inputlineno+1\relax}%
+  \VerbatimEnvironment\let\FV@ProcessLine\@gobble\FV@Scan}
+\makeatother
+\newcommand{\TurnGap}{21pt}
+\newenvironment{User}{\let\Gap\TurnGap\BeginTrace{User}}{\EndTrace}
+\newenvironment{Agent}{\def\Gap{8pt}\BeginTrace{Agent}}{\EndTrace}
+\newcommand{\Voice}{%
+  \llap{\makebox[\Gutter][l]{\raisebox{.6pt}{\TraceMono\MakeUppercase{\Speaker}}}}}
+\newcommand{\EndTrace}{%
+  \par\addvspace{\Gap}\gdef\TurnGap{21pt}%
+  \RecordID\AttachTrace
+  \fontsize{13.15}{20.2}\selectfont
+  \leftskip=\Gutter \rightskip=0pt plus 1fil
+  \hyphenpenalty=10000 \exhyphenpenalty=10000
+  \clubpenalty=10000 \widowpenalty=10000 \XeTeXlinebreakskip=0pt
+  \TraceText}
+
+% 目录按篇和用途分组，编号链接到该小节的第一条提问和回答。
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{2}
+\makeatletter
+\def\@oddfoot{\hfil\hyperlink{home}{\ttfamily\thepage}\hfil}
+\newcommand{\StoreID}[3]{%
+  \expandafter\gdef\csname has-#1\endcsname{}%
+  \ifcsname first-#1-#2\endcsname\else
+    \expandafter\gdef\csname first-#1-#2\endcsname{#3}\fi}
+\newcommand{\RecordID}{%
+  \protected@write\@auxout{}{\string\StoreID{\thesubsection}{\Speaker}{\TraceID}}%
+  \hypertarget{trace.\TraceID}{}}
+\newcommand{\FirstID}[1]{%
+  \ifcsname first-\Key-#1\endcsname
+    \edef\ID{\csname first-\Key-#1\endcsname}%
+    \hyperlink{trace.\ID}{\ID}%
+  \fi}
+\newlength{\TopicWidth}\setlength{\TopicWidth}{96pt}
+\newsavebox{\TopicName}
+\newcommand{\Columns}[3]{%
+  \hbox{\ttfamily\makebox[49pt][r]{#1}\makebox[49pt][r]{#2}\makebox[35pt][r]{#3}}}
+\newlength{\ColumnWidth}\settowidth{\ColumnWidth}{\Columns{}{}{}}
+\newcommand{\IDCols}[1]{\hfill\Columns{\FirstID{User}}{\FirstID{Agent}}{#1}\par}
+\renewcommand{\l@section}[2]{%
+  \par\addvspace{3pt}\noindent
+  \sbox{\TopicName}{#1}\edef\Key{\Key.0}%
+  \ifcsname has-\Key\endcsname
+    \unhbox\TopicName\IDCols{#2}% 没有小节时，发言编号跟在篇名后
+  \else\ifdim\wd\TopicName>\dimexpr\TopicWidth-1em\relax
+    \unhbox\TopicName\par\nobreak% 长篇名单独成行
+  \else
+    \makebox[\TopicWidth][l]{\usebox{\TopicName}}%
+  \fi\fi\ignorespaces}
+\renewcommand{\l@subsection}[2]{%
+  \ifvmode\noindent\hspace*{\TopicWidth}\fi
+  \parbox[t]{\dimexpr\linewidth-\TopicWidth-\ColumnWidth-1em\relax}{\raggedright\strut #1\strut}%
+  \IDCols{#2}}
+\renewcommand{\tableofcontents}{%
+  \hypertarget{home}{}\pdfbookmark[1]{目录}{memo}%
+  {\fontsize{19}{25}\selectfont\bfseries\@title}\hfill{\ttfamily\@date}\par
+  \vspace{14pt}
+  \begingroup
+    \def\numberline##1{\xdef\Key{##1}}%
+    \fontsize{11.9}{16.8}\selectfont
+    \makebox[\TopicWidth][l]{目录}用途\hfill
+    \Columns{USER}{AGENT}{\normalfont 页}\par
+    \@starttoc{toc}\par%
+  \endgroup}
+\renewcommand{\l@subsubsection}[2]{%
+  \par\noindent\hspace*{\dimexpr\TopicWidth+1em\relax}%
+  \strut #1\hfill\makebox[35pt][r]{\ttfamily #2}\par}
+\def\@seccntformat#1{}
+\renewcommand{\section}{%
+  \ifnum\value{section}>0\relax\clearpage\fi
+  \gdef\TurnGap{16pt}%
+  \@startsection{section}{1}{0pt}{-21pt}{10pt}%
+    {\normalfont\bfseries\fontsize{15.5}{23}\selectfont}}
+\renewcommand{\subsection}{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal-\pagedepth\relax<136pt\relax\newpage\fi
+  \gdef\TurnGap{1pt}%
+  \@startsection{subsection}{2}{\Gutter}{-29pt}{1pt}%
+    {\normalfont\bfseries\fontsize{13.0}{18}\selectfont}}
+\newcommand{\Cue}[1]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal-\pagedepth\relax<101pt\relax\newpage\fi
+  \pdfbookmark[\ifnum\value{subsection}>0 3\else 2\fi]{#1}{cue.\arabic{message}}}
+\makeatother
+
+\newcommand{\MemoNote}[1]{%
+  \par\vspace{15pt}%
+  {\leftskip=\Gutter\fontsize{11.0}{16}\selectfont\noindent%
+   \llap{\makebox[\Gutter][l]{注}}\space#1\par}}

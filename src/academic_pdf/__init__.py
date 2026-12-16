@@ -32,7 +32,7 @@ def _inputs(source, include):
     """Hash and compile the same bytes, even when an editor saves mid-build."""
     if not source.is_file():
         raise FileNotFoundError(f"Missing source: {source}")
-    files = {Path(name): (TEMPLATE / name).read_bytes() for name in ("layout.tex", "revision.tex")}
+    files = {Path(p.name): p.read_bytes() for p in TEMPLATE.glob("*.tex") if p.name != MAIN.name}
     files[MAIN] = source.read_bytes()
     base = source.parent.resolve()
     for rel in map(Path, include):

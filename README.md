@@ -1,6 +1,6 @@
 # academic-pdf
 
-在任意仓库里用 [uv](https://docs.astral.sh/uv/guides/tools/) 和 Tectonic 排版中文或双语论文。最小项目只有 `paper.tex` 和 `paper.pdf`。模板、字体和编译中间文件都在项目目录外。
+在任意仓库里用 [uv](https://docs.astral.sh/uv/guides/tools/) 和 Tectonic 排版中文或双语论文，也可以把人与 Agent 的对话整理成[提示词备忘录](#提示词备忘录)。稿件仓库只需保留 `.tex` 和生成的 PDF。模板、字体和编译中间文件都在项目目录外。
 
 ## 给 Agent 的 Prompt
 
@@ -10,8 +10,12 @@
 请用 GitHub 上的 iamwrm/academic-pdf 和 Tectonic 把我的稿件排版成 paper.pdf。
 
 如果已有 paper.tex，请保留原文，只按我的要求修改。否则用我提供的内容新建 paper.tex。
-使用 article 文档类，在导言区写入 \input{layout}。把正文、公式、图表和参考文献
-都写在这一个 .tex 文件里。模板和字体由工具提供。
+使用 article 文档类，把所有内容写在这一个 .tex 文件里。模板和字体由工具提供。
+新建论文时，在导言区写 \input{layout}。
+新建对话备忘录时，在导言区只引入 \input{memo-layout}，设置 \title 和 \date，
+正文以 \tableofcontents 开头。用 \section 和 \subsection 按用途分类，
+用 \Cue 给每轮问答加书签。把双方原文分别放进 User 和 Agent 环境，起止标记
+各占一行。保留原文、代码和缩进，不要改写或转义。
 
 在稿件目录用 uvx 运行 GitHub 上 main 分支的编译工具。
 
@@ -24,7 +28,7 @@ uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@main' academic-pdf pa
 
 ## 从 GitHub 直接运行
 
-上面的提示词跟随 `main` 分支。需要固定版本时，可以使用 Git 标签。以下命令以 `v0.3.0` 为例，已有稿件请跳过带 `--init` 的一行。
+上面的提示词跟随 `main` 分支。以下论文示例固定到 `v0.3.0`，已有稿件请跳过带 `--init` 的一行。对话备忘录请使用下方的 [`main` 分支命令](#提示词备忘录)。
 
 ```sh
 TOOL='git+https://github.com/iamwrm/academic-pdf.git@v0.3.0'
@@ -52,7 +56,7 @@ v0.1.x 的 Python 脚本需要同时更新依赖名和导入名。将依赖名�
 
 ## 稿件格式
 
-使用完整的 LaTeX 文档。要使用本仓库的版式和中文字体，在导言区写入 `\input{layout}`。
+论文使用完整的 LaTeX 文档。在导言区写入 `\input{layout}` 即可使用论文版式和中文字体。
 
 ```tex
 \documentclass[11pt,a4paper]{article}
@@ -68,6 +72,44 @@ v0.1.x 的 Python 脚本需要同时更新依赖名和导入名。将依赖名�
 ```sh
 academic-pdf paper.tex --include sections/method.tex --include figures/plot.pdf
 ```
+
+## 提示词备忘录
+
+[查看三页 PDF](examples/prompt-memo/preview.pdf) · [示例源码](examples/prompt-memo/main.tex) · [排版模板](template/memo-layout.tex)
+
+用 `\section` 分篇，每篇另起一页。`\subsection` 按用途分组，`\Cue` 把单轮问答放进 PDF 书签。目录里的 USER 和 AGENT 编号可跳到该组的首条提问和回答，点击页脚的页码返回目录。
+
+将下面的内容保存为 `memo.tex`。`memo-layout` 已经加载公共版式和字体。
+
+```tex
+\documentclass[11pt,a4paper]{article}
+\input{memo-layout}
+\title{提示词备忘录}
+\date{2026.12.16}
+\begin{document}
+\tableofcontents
+
+\section{排版提示词}
+\subsection{编译与验收}
+\Cue{编译命令}
+\begin{User}
+怎么编译 paper.tex？
+\end{User}
+\begin{Agent}
+uvx --from \
+  'git+https://github.com/iamwrm/academic-pdf.git@main' \
+  academic-pdf paper.tex
+\end{Agent}
+\end{document}
+```
+
+```sh
+uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@main' academic-pdf memo.tex
+```
+
+对话写在主文件里。环境的起止标记各占一行，中间可以直接粘贴 Markdown、代码和 LaTeX。需要补充说明时，在对话外写 `\MemoNote{说明文字}`。
+
+**取回原文**时，从 PDF 附件中保存对应的 UTF-8 文本，例如示例里的 `010-Agent.txt`。附件保留空行、缩进和行尾空格，不受页面折行影响。分享 PDF 前请一并检查这些附件。
 
 ## Python 调用
 
@@ -107,7 +149,7 @@ Python 调用使用 `build_pdf("paper.tex", cache=False)`。下面的完整项�
 
 ## 完整项目和测试
 
-需要可编辑的模板、源码目录或修订对照稿时，参阅 [构建说明](references/build.md) 和 [修订流程](references/revisions.md)。[三篇示例](examples/)和修订稿的回归测试使用同一份 [公共模板](template/)。在本仓库根目录可运行以下测试。
+需要可编辑的模板、源码目录或修订对照稿时，参阅 [构建说明](references/build.md) 和 [修订流程](references/revisions.md)。[四篇示例](examples/)和修订稿都使用 [公共模板](template/)。在本仓库根目录可运行以下测试。
 
 ```sh
 uv run --no-project --with-editable . python -m unittest discover -s tests

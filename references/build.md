@@ -11,15 +11,20 @@ All [examples](../examples/) share the scripts, layout and fonts in [`template/`
 ```sh
 python3 scripts/create.py ../memo --example variational-memo
 python3 ../memo/build.py
+
+python3 scripts/create.py ../prompts --example prompt-memo
+python3 ../prompts/build.py
 ```
+
+For a [prompt memo](../examples/prompt-memo/main.tex), load `\input{memo-layout}` in the preamble. It loads the shared layout and sets up the contents, bookmarks and plain-text attachments. Keep the `User` and `Agent` blocks in the main file. The template reads their original bytes from that file by line number. Keep each opening and closing marker on its own line.
 
 Tectonic handles reruns for references and bookmarks. The scripts save logs in `build/` and reject reported missing characters, overfull boxes, unresolved references or citations, and duplicate labels. A failed run can leave an earlier successful PDF in place. Check the exit status and inspect the rendered pages.
 
 ## Check the examples
 
-With PyMuPDF installed, run `python3 scripts/verify_tectonic.py`. It builds three fresh projects and the full revision proof in parallel, then checks the PDFs on the main thread. These builds always invoke Tectonic, including when the standalone command has cached a manuscript. It checks page counts and dimensions, bookmarks, whitespace-normalized text and vector drawing counts and bounds (1 pt tolerance). The script reports grayscale pixel differences at 120 dpi. Add `--strict-pixels` to require exact 120 dpi grayscale and 300 dpi RGB matches.
+With PyMuPDF installed, run `python3 scripts/verify_tectonic.py`. It builds all four projects and the full revision proof in parallel, then checks the PDFs on the main thread. These builds always invoke Tectonic, including when the standalone command has cached a manuscript. It checks page counts and dimensions, bookmarks, link targets, whitespace-normalized text and vector drawing counts and bounds (1 pt tolerance). For the prompt memo it also compares each embedded text file with the corresponding message in the source, byte for byte. The script reports grayscale pixel differences at 120 dpi. Add `--strict-pixels` to require exact 120 dpi grayscale and 300 dpi RGB matches.
 
-The three `preview.pdf` files and `euler-lagrange/paper-diff.pdf` under `examples/` are the only PDF references. Successful builds go to `output/pdf/`. Review intended changes before replacing the corresponding references.
+The `preview.pdf` in each example and `euler-lagrange/paper-diff.pdf` are the PDF references. Successful builds go to `output/pdf/`. Review intended changes before replacing the corresponding references.
 
 ## Check the mathematics
 
@@ -27,7 +32,9 @@ In a generated `euler-lagrange` project, install `tests/requirements.txt` in a v
 
 ## Font coverage
 
-The compact Noto Serif CJK SC subsets cover the starter and all three samples. They were generated from face 2 of the two TTCs listed in `fonts/ORIGINAL-SHA256.txt` with FontTools 4.69.1, keeping the original font bounding boxes (`recalcBBoxes=False`) for Poppler and the U+2011 mapping for text extraction. For new Chinese text, use the full family with `--system-cjk`. To switch an existing project, create `full-cjk.tex` next to `main.tex` with this line.
+The compact Noto Serif CJK SC subsets cover the starter and all examples. Both weights use the same [pinned OTF files](../template/_resources.py) as the standalone builder. Their hashes are in [ORIGINAL-SHA256.txt](../template/fonts/ORIGINAL-SHA256.txt). To extend a subset, combine its Unicode character map with the characters in the new sources, then subset the original OTF with FontTools 4.69.1. Keep the original bounding boxes for Poppler and the U+2011 mapping for text extraction. Load the font with `recalcBBoxes=False` and `recalcTimestamp=False`.
+
+For new Chinese text, use the full family with `--system-cjk`. To switch an existing project, create `full-cjk.tex` next to `main.tex` with this line.
 
 ```tex
 \setmainfont{Noto Serif CJK SC}[Scale=.955]
