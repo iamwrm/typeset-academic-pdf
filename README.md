@@ -15,7 +15,7 @@
 
 在稿件目录用 uvx 直接从 GitHub 调用固定版本的编译工具。
 
-uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@v0.1.1' academic-pdf paper.tex
+uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@v0.2.0' academic-pdf paper.tex
 
 本次只允许新增或修改 paper.tex 和 paper.pdf。不要把模板、字体、脚本、虚拟环境
 或编译中间文件留在仓库里。保留其他已有文件和改动。
@@ -27,20 +27,26 @@ uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@v0.1.1' academic-pdf 
 在稿件仓库里运行以下命令。已有稿件请跳过带 `--init` 的一行。
 
 ```sh
-TOOL='git+https://github.com/iamwrm/academic-pdf.git@v0.1.1'
+TOOL='git+https://github.com/iamwrm/academic-pdf.git@v0.2.0'
 uvx --from "$TOOL" academic-pdf --init paper.tex
 # 编辑 paper.tex 后重新编译
 uvx --from "$TOOL" academic-pdf paper.tex
 ```
 
-`--init` 创建一份可编辑的示例并编译，遇到同名源文件会退出。编译成功后才替换 PDF。用 `-o reports/final.pdf` 指定输出路径。需要固定到某次提交时，把 `@v0.1.1` 换成 `@` 加完整提交哈希。
+`--init` 创建一份可编辑的示例并编译，遇到同名源文件会退出。编译成功后才替换 PDF。用 `-o reports/final.pdf` 指定输出路径。需要固定到某次提交时，把 `@v0.2.0` 换成 `@` 加完整提交哈希。
 
 经常使用时，可以在机器上安装一次，之后在任意目录调用。
 
 ```sh
-uv tool install 'git+https://github.com/iamwrm/academic-pdf.git@v0.1.1'
+uv tool install 'git+https://github.com/iamwrm/academic-pdf.git@v0.2.0'
 academic-pdf paper.tex
 ```
+
+### 从 v0.1.x 升级
+
+只用 `uvx` 时，把 Git 标签更新为 `@v0.2.0` 即可。若曾用 `uv tool install` 安装旧版，请先运行 `uv tool uninstall typeset-academic-pdf`，再执行上面的安装命令。
+
+Python 脚本需要同时更新依赖名和导入名。将依赖名改为 `academic-pdf`，把 `from typeset_academic_pdf import build_pdf` 改为 `from academic_pdf import build_pdf`。旧脚本可以继续固定在原标签。新版使用独立的缓存目录，首次使用时会按需重新下载字体和断行数据。
 
 ## 稿件格式
 
@@ -68,10 +74,10 @@ academic-pdf paper.tex --include sections/method.tex --include figures/plot.pdf
 ```python
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["typeset-academic-pdf @ git+https://github.com/iamwrm/academic-pdf.git@v0.1.1"]
+# dependencies = ["academic-pdf @ git+https://github.com/iamwrm/academic-pdf.git@v0.2.0"]
 # ///
 import sys
-from typeset_academic_pdf import build_pdf
+from academic_pdf import build_pdf
 
 pdf = build_pdf(sys.argv[1])
 print(pdf)
@@ -83,7 +89,7 @@ print(pdf)
 
 项目只通过 GitHub 分发，包元数据使用 [防止误传 PyPI 的标记](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#classifiers)。uv 从 PyPI 安装构建工具和 [tecto 0.17.0](https://pypi.org/project/tecto/0.17.0/)，该依赖封装了 Tectonic 的可执行文件。首次使用需要网络下载 TeX 资源。模板内置字体子集，遇到缺失的中文字符时会从 [Noto CJK](https://github.com/notofonts/noto-cjk/tree/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif) 下载常规与粗体字库，校验 SHA-256 后缓存并重试。两份字库共约 47 MiB。Linux ARM64 的静态引擎还需要 [ICU 71 断行数据](https://github.com/unicode-org/icu/releases/tag/release-71-1)，工具会自动获取并校验，已有 `ICU_DATA` 设置时会沿用。稿件在本机编译。
 
-字体和断行数据缓存在 `$XDG_CACHE_HOME/typeset-academic-pdf`。未设置时，macOS 使用 `~/Library/Caches/typeset-academic-pdf`，Linux 使用 `~/.cache/typeset-academic-pdf`。
+字体和断行数据缓存在 `$XDG_CACHE_HOME/academic-pdf`。未设置时，macOS 使用 `~/Library/Caches/academic-pdf`，Linux 使用 `~/.cache/academic-pdf`。
 
 ## 完整项目和测试
 

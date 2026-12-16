@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "typeset-academic-pdf"
-version = "0.1.1"
+name = "academic-pdf"
+version = "0.2.0"
 description = "Build a standalone academic LaTeX manuscript with Tectonic and bundled fonts"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,15 +16,15 @@ dependencies = ["tecto==0.17.0"]
 Repository = "https://github.com/iamwrm/academic-pdf"
 
 [project.scripts]
-academic-pdf = "typeset_academic_pdf.cli:main"
+academic-pdf = "academic_pdf.cli:main"
 
 [tool.setuptools]
 include-package-data = false
-packages = ["typeset_academic_pdf", "typeset_academic_pdf.template"]
+packages = ["academic_pdf", "academic_pdf.template"]
 
 [tool.setuptools.package-dir]
-typeset_academic_pdf = "src/typeset_academic_pdf"
-"typeset_academic_pdf.template" = "template"
+academic_pdf = "src/academic_pdf"
+"academic_pdf.template" = "template"
 
 [tool.setuptools.package-data]
-"typeset_academic_pdf.template" = ["*.tex", "fonts/*.txt", "fonts/*.TXT", "fonts/*.ttf", "fonts/*.otf"]
+"academic_pdf.template" = ["*.tex", "fonts/*.txt", "fonts/*.TXT", "fonts/*.ttf", "fonts/*.otf"]

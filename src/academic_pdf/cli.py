@@ -12,7 +12,7 @@ def main():
     parser.add_argument("--init", action="store_true", help="Create a new starter before building")
     parser.add_argument("--include", action="append", default=[], metavar="FILE",
                         help="Stage an extra file relative to the manuscript, repeat as needed")
-    parser.add_argument("--version", action="version", version=version("typeset-academic-pdf"))
+    parser.add_argument("--version", action="version", version=version("academic-pdf"))
     args = parser.parse_args()
     try:
         if args.init:

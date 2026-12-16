@@ -19,7 +19,7 @@ FONTS = {
 
 def _cache():
     default = Path.home() / ("Library/Caches" if sys.platform == "darwin" else ".cache")
-    return Path(os.getenv("XDG_CACHE_HOME") or default) / "typeset-academic-pdf"
+    return Path(os.getenv("XDG_CACHE_HOME") or default) / "academic-pdf"
 
 
 def _fetch(url, digest, *, member=None, archive_digest=None):

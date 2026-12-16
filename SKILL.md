@@ -1,5 +1,5 @@
 ---
-name: typeset-academic-pdf
+name: academic-pdf
 description: Create or revise academic PDF articles, lecture notes and technical handouts using Tectonic. Use for formal Chinese or bilingual typesetting with numbered sections, searchable mathematics, vector diagrams, code listings and an editable source project. Use for marked revisions with red deletions, green additions and optional side-by-side proofs.
 ---
 

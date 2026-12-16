@@ -5,7 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
-from typeset_academic_pdf import build_pdf, init_source
+from academic_pdf import build_pdf, init_source
 
 
 class PortableTests(unittest.TestCase):
