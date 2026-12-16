@@ -13,9 +13,9 @@
 使用 article 文档类，在导言区写入 \input{layout}。把正文、公式、图表和参考文献
 都写在这一个 .tex 文件里。模板和字体由工具提供。
 
-在稿件目录用 uvx 直接从 GitHub 调用固定版本的编译工具。
+在稿件目录用 uvx 运行 GitHub 上 main 分支的编译工具。
 
-uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@v0.3.0' academic-pdf paper.tex
+uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@main' academic-pdf paper.tex
 
 本次只允许新增或修改 paper.tex 和 paper.pdf。不要把模板、字体、脚本、虚拟环境
 或编译中间文件留在仓库里。保留其他已有文件和改动。
@@ -24,7 +24,7 @@ uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@v0.3.0' academic-pdf 
 
 ## 从 GitHub 直接运行
 
-在稿件仓库里运行以下命令。已有稿件请跳过带 `--init` 的一行。
+上面的提示词跟随 `main` 分支。需要固定版本时，可以使用 Git 标签。以下命令以 `v0.3.0` 为例，已有稿件请跳过带 `--init` 的一行。
 
 ```sh
 TOOL='git+https://github.com/iamwrm/academic-pdf.git@v0.3.0'
