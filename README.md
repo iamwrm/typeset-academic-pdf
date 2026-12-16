@@ -2,6 +2,26 @@
 
 在任意仓库里用 [uv](https://docs.astral.sh/uv/guides/tools/) 和 Tectonic 排版中文或双语论文。最小项目只有 `paper.tex` 和 `paper.pdf`。模板、字体和编译中间文件都在项目目录外。
 
+## 给 Agent 的 Prompt
+
+把这段提示词发给稿件仓库里的 Agent。新建稿件时附上正文，已有稿件则把 `paper.tex` 和 `paper.pdf` 换成实际文件名。
+
+```text
+请用 GitHub 上的 iamwrm/typeset-academic-pdf 和 Tectonic 把我的稿件排版成 paper.pdf。
+
+如果已有 paper.tex，请保留原文，只按我的要求修改。否则用我提供的内容新建 paper.tex。
+使用 article 文档类，在导言区写入 \input{layout}。把正文、公式、图表和参考文献
+都写在这一个 .tex 文件里。模板和字体由工具提供。
+
+在稿件目录用 uvx 直接从 GitHub 调用固定版本的编译工具。
+
+uvx --from 'git+https://github.com/iamwrm/typeset-academic-pdf.git@v0.1.0' academic-pdf paper.tex
+
+本次只允许新增或修改 paper.tex 和 paper.pdf。不要把模板、字体、脚本、虚拟环境
+或编译中间文件留在仓库里。保留其他已有文件和改动。
+完成后请确认 PDF 能正常打开，检查仓库里没有本次生成的其他文件，并告诉我两个文件的路径。
+```
+
 ## 从 GitHub 直接运行
 
 在稿件仓库里运行以下命令。已有稿件请跳过带 `--init` 的一行。
