@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-pdf"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Build a standalone academic LaTeX manuscript with Tectonic and bundled fonts"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -21,6 +21,9 @@ academic-pdf = "academic_pdf.cli:main"
 [tool.setuptools]
 include-package-data = false
 packages = ["academic_pdf", "academic_pdf.template"]
+
+[tool.setuptools.dynamic]
+version = {attr = "academic_pdf.__version__"}
 
 [tool.setuptools.package-dir]
 academic_pdf = "src/academic_pdf"

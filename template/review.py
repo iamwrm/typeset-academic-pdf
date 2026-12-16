@@ -1,337 +1,266 @@
-"""Compare two trusted, structured article projects. Keep review files separate."""
-from pathlib import Path
+"""Render a full revision or a paired excerpt from two structured projects."""
+import re
 from difflib import SequenceMatcher
-import argparse, os, re
+from itertools import zip_longest
+from os.path import commonprefix
+from typing import NamedTuple
+
+
+class Unit(NamedTuple):
+    kind: str
+    raw: str
+    value: str = ""
+    key: str = ""
+    number: str = ""
+    caption: str = ""
+
+
+DISPLAY = (r"(?ms)^[ \t]*(?:\\begin\{equation\*?\}.*?\\end\{equation\*?\}|\\\[.*?\\\]"
+           r"|\\begin\{Verbatim\}.*?\\end\{Verbatim\})|^[^\n]+|^$")
+LAYOUT = (r"\begin", r"\end", r"\noindent\begin", r"\input", r"\newpage", r"\clearpage",
+          r"\par", r"\smallskip", r"\medskip", r"\vspace", r"\bigskip", r"\label", "%", "{")
+LABEL = r"\\label\{[^}]+\}"
+
+
+def read(root, name):
+    path = (root / name).resolve()
+    if root not in path.parents:
+        raise ValueError("Project-relative paths only")
+    return path.read_text(encoding="utf-8")
+
+
+def document(root):
+    pre, body = read(root, "main.tex").split(r"\begin{document}", 1)
+    body = body.split(r"\end{document}", 1)[0]
+    body = re.sub(r"\\input\{(sections/[^}]+?)(?:\.tex)?\}",
+                  lambda m: read(root, m[1] + ".tex").rstrip(), body)
+    return pre, list(units(body, root))
+
+
+def units(body, root):
+    """Keep raw TeX for unchanged material and isolate complete displays and listings."""
+    numbers, titles, ordinal = [0, 0, 0], [], 0
+    for raw in re.findall(DISPLAY, body):
+        text = raw.strip()
+        if heading := re.match(r"\\((?:sub){0,2}section)\{([^{}]*)\}(?:\\label\{([^}]+)\})?", text):
+            level = heading[1].count("sub")
+            numbers[level:] = [numbers[level] + 1] + [0] * (2 - level)
+            titles = titles[:level] + [heading[2]]
+            ordinal = 0
+            yield Unit("heading", raw, heading[2], heading[3] or "/".join(titles),
+                       ".".join(map(str, numbers[:level + 1])))
+        elif example := re.fullmatch(r"\\example\{([^{}]+)\}\{(.*)\}", text):
+            ordinal += 1
+            code = read(root, f"examples/{example[1]}.py").rstrip("\n")
+            number = ".".join(map(str, [v for v in numbers if v] + [ordinal]))
+            yield Unit("listing", raw, code, example[1], number, example[2])
+        elif text.startswith(r"\begin{Verbatim}"):
+            yield Unit("verbatim", raw, text.split("}", 1)[1].removesuffix(r"\end{Verbatim}").strip("\n"))
+        elif text.startswith((r"\begin{equation", r"\[")):
+            value = re.sub(r"\\(?:begin|end)\{equation\*?\}|\\\[|\\\]|" + LABEL, "", text)
+            yield Unit("math", raw, value.strip())
+        elif caption := re.fullmatch(r"\\(?:figcap|codecaption)\{[^{}]*\}\{(.*)\}", text):
+            ordinal += 1
+            yield Unit("caption", raw, caption[1])
+        elif not text or text.startswith(LAYOUT):
+            yield Unit("layout", raw)
+        else:
+            yield Unit("text", raw, raw)
+
 
 def diff(a, b):
     return SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
 
-def escape(s):
-    chars = {'\\':r'\textbackslash{}', '^':r'\textasciicircum{}',
-             '~':r'\textasciitilde{}',' ':r'\ '}
-    return ''.join(chars.get(c, '\\'+c if c in '{}%#_$&' else c) for c in s.expandtabs(4))
 
-def read(root, name):
-    p=(root / name).resolve()
-    if root not in p.parents:
-        raise ValueError('Project-relative paths only')
-    return p.read_text(encoding='utf8')
+def macro(name, *args):
+    return "\\" + name + "".join("{" + value + "}" for value in args)
 
-def sections(root):
-    def include(m):
-        return '\n'+read(root,m[1]+('' if m[1].endswith('.tex') else '.tex'))+'\n'
-    s=read(root,'main.tex').split(r'\begin{document}',1)[1].split(r'\end{document}',1)[0]
-    s=re.sub(r'\\input\{(sections/[^}]+)\}',include,s)
-    s=re.sub(r'(?m)^\s*(?:%[^\n]*|\\(?:newpage|clearpage|smallskip|medskip))\s*$','\n',s)
-    hs=list(re.finditer(r'(?m)^\\((?:sub){0,2}section)\{([^{}]+)\}(?:\\label\{([^{}]+)\})?',s))
-    if not hs:
-        raise ValueError('Use numbered headings on their own lines')
-    result=[]
-    path=[]; nums=[0,0,0]
-    for i,m in enumerate(hs):
-        level=m[1].count('sub')
-        nums[level]+=1
-        nums[level+1:]=[0]*(2-level)
-        path=path[:level]+[m[2]]
-        key=m[3] or '/'.join(path)
-        title='.'.join(map(str,nums[:level+1]))+r'\quad '+m[2]
-        body=s[m.end():hs[i+1].start() if i+1<len(hs) else len(s)]
-        items=blocks(body,root)
-        ordinal=0
-        for j,(kind,value,cap) in enumerate(items):
-            if kind=='text' and value.startswith(r'\figcap{'): ordinal+=1
-            if kind=='code':
-                ordinal+=1
-                number='.'.join(map(str,nums[:level+1]+[ordinal]))
-                items[j]=(kind,value,'代码 '+number+r'\quad '+cap)
-        result.append((key,title,items))
-    if len({v[0] for v in result})!=len(result):
-        raise ValueError('Use unique heading labels or titles')
-    return result
 
-def blocks(body,root):
-    # Keep a formula or listing atomic. Never execute source listings.
-    pat=r'(\\begin\{equation\*?\}.*?\\end\{equation\*?\}|\\\[.*?\\\]|\\example\{[^}]+\}\{[^}]*\}|\\begin\{Verbatim\}.*?\\end\{Verbatim\})'
-    items=[]
-    for part in re.split(pat,body,flags=re.S):
-        t=part.strip()
-        if not t: continue
-        if t.startswith(r'\example{'):
-            key,cap=re.findall(r'\{([^}]*)\}',t)
-            items.append(('code',read(root,'examples/'+key+'.py').rstrip('\n'),cap))
-        elif t.startswith(r'\begin{Verbatim}'):
-            items.append(('code',t.split('}',1)[1].split(r'\end{Verbatim}')[0].strip('\n'),''))
-        elif t.startswith((r'\begin{equation',r'\[')):
-            eq=re.sub(r'\\(?:begin|end)\{equation\*?\}|\\\[|\\\]|\\label\{[^}]+\}','',t)
-            items.append(('math',eq.strip(),''))
-        else:
-            for line in t.splitlines():
-                line=line.strip()
-                if line:
-                    items.append(('text',line,''))
-    return items
-
-def pair(left,right):
-    return r'\pair{'+left+'}{'+right+'}' if side else left+'\n'+right
-
-def block(t,old):
-    if not t: return ''
-    if t[0]=='math': val=r'\centering$\displaystyle '+t[1]+'$'
-    else: val=t[1]
-    return (r'\deletedblock{' if old else r'\addedblock{')+val+'}'
-
-def inline(a,b):
-    # Limit A to small prose edits, protecting inline math as whole tokens.
-    if any(c in a+b for c in '%#') or a.count('$')%2 or b.count('$')%2:
+def inline(a, b, side):
+    """Only mark short prose edits. Never split math or TeX commands."""
+    if a.count("$") % 2 or b.count("$") % 2 or re.search(r"[\\{}&_~^%#]", re.sub(r"\$[^$]*\$", "", a + b)):
         return None
-    token=lambda s: re.findall(r'\$[^$]*\$|[a-zA-Z0-9]+|.',s)
-    x,y=token(a),token(b)
-    # Merge short adjacent edits to avoid single Chinese characters between marks.
-    start=0
-    while start<min(len(x),len(y)) and x[start]==y[start]: start+=1
-    end=0
-    while end<min(len(x),len(y))-start and x[-1-end]==y[-1-end]: end+=1
-    i,j=len(x)-end,len(y)-end
-    if max(i-start,j-start)<=14:
-        ops=[('equal',0,start,0,start),('replace',start,i,start,j),('equal',i,len(x),j,len(y))]
-    else:
-        ops=diff(x,y)
-    if any(c in re.sub(r'\$[^$]*\$', '', a+b) for c in '\\{}&_~^'): return None
-    if sum(max(j-i,l-k) for op,i,j,k,l in ops if op!='equal')>max(3,.64*max(len(x),len(y))):
+    x, y = (re.findall(r"\$[^$]*\$|[a-zA-Z0-9]+|.", s) for s in (a, b))
+    start = len(commonprefix([x, y]))
+    end = len(commonprefix([x[start:][::-1], y[start:][::-1]]))
+    i, j = len(x) - end, len(y) - end
+    # Merge nearby edits so short Chinese phrases stay readable.
+    ops = diff(x, y) if max(i, j) - start > 14 else [
+        ("equal", 0, start, 0, start), ("replace", start, i, start, j), ("equal", i, len(x), j, len(y))]
+    edits = [max(j-i, l-k) for op, i, j, k, l in ops if op != "equal"]
+    if len(edits) > 2 or sum(edits) > max(3, .64 * max(len(x), len(y))):
         return None
-    if sum(op!='equal' for op,*_ in ops)>2: return None
-    left=[]; right=[]; mixed=[]
-    for op,i,j,k,l in ops:
-        u,v=''.join(x[i:j]),''.join(y[k:l])
-        if op=='equal':
-            left.append(u);right.append(u);mixed.append(u)
-        else:
-            if max(len(u),len(v))>20 or '$' in u+v: return None
-            u=r'\removed{'+u+'}' if u else ''
-            v=r'\added{'+v+'}' if v else ''
-            left.append(u);right.append(v);mixed.extend([u,v])
-    return pair(''.join(left),''.join(right)) if side else r'\allowbreak{}'.join(v for v in mixed if v)
-
-def code(a,b):
-    x=a[1].splitlines() if a else []
-    y=b[1].splitlines() if b else []
-    def row(tag,i,s):
-        color,sign={'-':('del','$-$'),'+':('add','$+$'),' ':('white','')}[tag]
-        return r'\revline{'+color+'}{'+sign+'}{'+str(i+1)+'}{'+escape(s)+'}'
-    def box(rows):
-        if not rows: return ''
-        return r'\begin{codeframe}\small'+'\n'+'\n'.join(rows)+r'\end{codeframe}'
-    left=[];right=[];both=[]
-    for op,i,j,k,l in diff(x,y):
-        equal=op=='equal'
-        u=[row(' ' if equal else '-',n,x[n]) for n in range(i,j)]
-        v=[row(' ' if equal else '+',n,y[n]) for n in range(k,l)]
-        left.extend(u);right.extend(v);both.extend(v if equal else u+v)
-    cap=(b or a)[2]
-    result=pair(box(left),box(right)) if side else box(both)
-    if cap and not (a and b and a[2]!=b[2]): result+=r'\par\nobreak{\centering\small '+cap+r'\par}'
-    if a and b and a[2]!=b[2]:
-        result+=pair(block(('text',a[2]),True),block(('text',b[2]),False))
-    return result
-
-def edit(a,b):
-    if a and b and a[0]!=b[0]: return edit(a,None)+'\n'+edit(None,b)
-    if (a or b)[0]=='code': return code(a,b)
-    if a and b and a[0]=='text':
-        s=inline(a[1],b[1])
-        if s: return s
-    return pair(block(a,True),block(b,False))
-
-def align(x,y,headings=False):
-    keys = (lambda a:a[0]) if headings else (lambda a:a)
-    from itertools import zip_longest
-    for op,i,j,k,l in diff(list(map(keys,x)),list(map(keys,y))):
-        if op=='replace' and headings and not side:
-            yield from ((v,None) for v in x[i:j])
-            yield from ((None,v) for v in y[k:l])
-        else:
-            yield from zip_longest(x[i:j],y[k:l])
+    left, right, mixed = [], [], []
+    for op, i, j, k, l in ops:
+        u, v = "".join(x[i:j]), "".join(y[k:l])
+        if op != "equal":
+            if max(len(u), len(v)) > 20 or "$" in u + v:
+                return None
+            u, v = u and macro("removed", u), v and macro("added", v)
+            mixed.append(u)
+        left.append(u)
+        right.append(v)
+        mixed.append(v)
+    if side:
+        return macro("pair", "".join(left), "".join(right))
+    return r"{\raggedright " + r"\allowbreak{}".join(filter(None, mixed)) + r"\par}"
 
 
-def report(old,new):
-    for a,b in align(sections(old),sections(new),headings=True):
-        if a==b: continue
-        if a and b and a[1]==b[1]:
-            yield r'\revheading{'+a[1]+'}'
-        else:
-            heading=lambda s: ('text',r'\textbf{'+s[1]+'}') if s else None
-            yield r'\par\medskip '+pair(block(heading(a),True),block(heading(b),False))
-        if a and b and a[0]!=b[0]:
-            from itertools import zip_longest
-            for u,v in zip_longest(a[2],b[2]):
-                if (u or v)[0]=='code': yield code(u,v)
-                else: yield pair(block(u,True),block(v,False))
-            continue
-        for u,v in align(a[2] if a else [],b[2] if b else []):
-            if u!=v: yield edit(u,v)
+ESCAPE = str.maketrans({**{c: "\\" + c for c in " {}%#_$&"}, "\\": r"\textbackslash{}",
+                        "^": r"\textasciicircum{}", "~": r"\textasciitilde{}"})
 
-# Full-document review retains the current article's structure and live counters.
-def document(root):
-    main = read(root, 'main.tex')
-    pre, body = main.split(r'\begin{document}', 1)
-    def expand(m):
-        name = m[1]
-        return read(root, name if name.endswith('.tex') else name+'.tex').rstrip()
-    body = re.sub(r'\\input\{(sections/[^}]+)\}', expand, body)
-    return pre, body.split(r'\end{document}',1)[0]
 
-def units(body,root):
-    # Keep displays and listings whole. Reproduce unchanged source verbatim.
-    pattern = (r'(?ms)^\\begin\{equation\*?\}.*?\\end\{equation\*?\}'
-               r'|^\\\[.*?\\\]|^\\begin\{Verbatim\}.*?\\end\{Verbatim\}'
-               r'|^[^\n]+|^$')
-    numbers=[0,0,0]
-    ordinal=0
-    for match in re.finditer(pattern,body):
-        raw=match[0]
-        t=raw.strip()
-        if not t:
-            yield ('layout','','',())
-            continue
-        h=re.fullmatch(r'\\((?:sub){0,2}section)\{([^{}]*)\}(.*)',t)
-        ex=re.fullmatch(r'\\example\{([^{}]+)\}\{(.*)\}',t)
-        if h:
-            level=h[1].count('sub')
-            numbers[level]+=1
-            numbers[level+1:]=[0]*(2-level)
-            ordinal=0
-            yield ('heading', raw, '.'.join(map(str,numbers[:level+1])), h.groups())
-        elif ex:
-            ordinal+=1
-            listing=read(root,'examples/'+ex[1]+'.py').rstrip('\n')
-            number='.'.join(map(str,[v for v in numbers if v]+[ordinal]))
-            yield ('listing',raw,listing,(ex[1],ex[2],number))
-        elif t.startswith(r'\begin{Verbatim}'):
-            yield ('verbatim',raw,t.split('}',1)[1].strip('\n').split(r'\end{Verbatim}')[0].rstrip('\n'),())
-        elif t.startswith((r'\begin{equation',r'\[')):
-            eq=re.sub(r'\\(?:begin|end)\{equation\*?\}|\\\[|\\\]|\\label\{[^}]+\}','',t)
-            yield ('math',raw,eq.strip(),())
-        elif t.startswith((r'\figcap',r'\codecaption')):
-            ordinal+=1
-            yield ('layout',raw,'',())
-        elif t.startswith((r'\begin',r'\end',r'\noindent\begin',r'\input',r'\newpage',
-                           r'\clearpage',r'\par',r'\smallskip',r'\medskip',r'\vspace',
-                           r'\bigskip',r'\label','%','{')):
-            yield ('layout',raw,'',())
-        else:
-            yield ('text',raw,raw,())
+def listing(a, b, side):
+    def rows(lines, start, end, style):
+        return [rf"\revline{style}{{{i+1}}}{{{lines[i].expandtabs(4).translate(ESCAPE)}}}"
+                for i in range(start, end)]
 
-def mark_one(item,old):
-    kind,raw,value,meta=item
-    if kind=='layout':
-        # Preserve explicit page breaks in the new manuscript.
-        return '' if old else raw
-    if kind=='heading':
-        cmd,title,tail=meta
-        if old:
-            return r'\deletedblock{\textbf{'+value+r'\quad '+title+'}}'
-        return '\\'+cmd+r'{\texorpdfstring{\added{'+title+'}}{'+title+'}}'+tail
-    if kind=='math' and not old and raw.startswith(r'\begin{equation}'):
-        # A deleted formula never advances the current numbering.
-        labels=''.join(re.findall(r'\\label\{[^}]+\}',raw))
-        return (r'\begin{equation}'+labels+r'\colorbox{add}{$\displaystyle '+value+
-                r'$}\end{equation}')
-    if kind in ('listing','verbatim'):
-        return mark_listing(item,None) if old else mark_listing(None,item)
-    value=re.sub(r'\\label\{[^}]+\}','',value) if old else value
-    return block((kind,value),old)
+    def box(items):
+        return r"\begin{codeframe}\small" + "\n".join(items) + r"\end{codeframe}" if items else ""
 
-def mark_listing(a,b):
-    def snippet(t):
-        return ('code',t[2],'') if t else None
-    result=code(snippet(a),snippet(b))
-    if (b or a)[0]=='verbatim':
-        result=result.replace(r'\begin{codeframe}',r'\begingroup').replace(r'\end{codeframe}',r'\endgroup')
-        return result
+    x, y = (u.value.splitlines() if u else [] for u in (a, b))
+    left, right, merged = [], [], []
+    for op, i, j, k, l in diff(x, y):
+        same = op == "equal"
+        old = rows(x, i, j, "{white}{}" if same else "{del}{$-$}")
+        new = rows(y, k, l, "{white}{}" if same else "{add}{$+$}")
+        left.extend(old)
+        right.extend(new)
+        merged.extend(new if same else old + new)
+    if side:
+        def column(item, lines):
+            caption = rf"\par\centering\small 代码 {item.number}\quad {item.caption}" if item and item.caption else ""
+            return box(lines) + caption
+        return macro("pair", column(a, left), column(b, right))
+    if (a or b).kind == "verbatim":
+        return r"\begingroup\small " + "\n".join(merged) + r"\endgroup"
     if b:
-        key,cap,_=b[3]
-        if a and a[3][1]!=cap:
-            cap=r'\removed{'+a[3][1]+r'}\added{'+cap+'}'
-        result+=r'\codecaption{'+key+'}{'+cap+'}'
+        cap = b.caption
+        if a and a.caption != cap:
+            cap = macro("removed", a.caption) + macro("added", cap)
+        caption = macro("codecaption", b.key, cap)
     else:
-        result+=r'\deletedblock{代码 '+a[3][2]+r'\quad '+a[3][1]+'}'
-    return r'\par\smallskip\noindent\begin{minipage}{\linewidth}'+result+r'\end{minipage}\par\smallskip'
+        caption = rf"\deletedblock{{代码 {a.number}\quad {a.caption}}}"
+    return (r"\par\smallskip\noindent\begin{minipage}{\linewidth}" + box(merged) + caption
+            + r"\end{minipage}\par\smallskip")
 
-def full_review(old,new):
-    from itertools import zip_longest
-    pre,body=document(new)
-    a=list(units(document(old)[1],old))
-    b=list(units(body,new))
-    def signature(x):
-        return (x[0],x[1],x[2] if x[0]=='listing' else '')
-    # Use the clean title, abstract, figures and all unmodified source lines.
-    out=[pre,r'\input{revision}',r'\begin{document}']
-    for op,i,j,k,l in diff(list(map(signature,a)),list(map(signature,b))):
-        if op=='replace' and j==i+1 and a[i][0]=='text':
-            # A paragraph may be split around an insertion. Mark only the new sentences.
-            same=[n for n in range(k,l) if b[n][0]=='text']
-            if len(same)>1 and all(t[0]=='text' or not t[1] for t in b[k:l]):
-                oldtext=a[i][1]
-                first,last=b[same[0]][1],b[same[-1]][1]
-                if oldtext.endswith(last) and first.startswith(oldtext[:-len(last)]):
-                    prefix=oldtext[:-len(last)]
-                    out.append(prefix)
-                    if first[len(prefix):]:
-                        out.append(block(('text',first[len(prefix):]),False))
-                    out.extend(mark_one(t,False) for t in b[same[0]+1:same[-1]])
-                    out.append(last)
-                    continue
-        if op=='equal':
-            out.extend(t[1] for t in b[k:l])
-            continue
-        for x,y in zip_longest(a[i:j],b[k:l]):
-            if x and y and x[0]==y[0]:
-                if x[0]=='text':
-                    short=inline(x[2],y[2])
-                    if short:
-                        out.append(r'{\raggedright '+short+r'\par}')
-                        continue
-                if x[0] in ('listing','verbatim'):
-                    out.append(mark_listing(x,y))
-                    continue
-            if x: out.append(mark_one(x,True))
-            if y: out.append(mark_one(y,False))
-    out.append(r'\end{document}')
-    source='\n'.join(out)+'\n'
-    hints=new/'review-breaks.txt'
-    if hints.exists():
-        for anchor in hints.read_text(encoding='utf8').splitlines():
-            if anchor=='!flow':
-                source=source.replace('\n'+r'\newpage'+'\n','\n')
-            elif anchor and source.count(anchor)==1:
-                source=source.replace(anchor, r'\newpage'+'\n'+anchor)
+
+def mark(item, old, side):
+    if not item or item.kind == "layout" or (item.kind == "caption" and not side):
+        return item.raw if item and not old else ""
+    value = item.value
+    if item.kind == "heading":
+        if not old and not side:
+            title = macro("texorpdfstring", macro("added", value), value)
+            return item.raw.replace("{" + value + "}", "{" + title + "}", 1)
+        value = rf"\textbf{{{item.number}\quad {value}}}"
+    if item.kind == "math":
+        if not side and not old and item.raw.lstrip().startswith(r"\begin{equation}"):
+            labels = "".join(re.findall(LABEL, item.raw))
+            return r"\begin{equation}" + labels + r"\colorbox{add}{$\displaystyle " + value + r"$}\end{equation}"
+        value = r"\centering$\displaystyle " + value + "$"
+    return macro("deletedblock", re.sub(LABEL, "", value)) if old else macro("addedblock", value)
+
+
+def edit(a, b, side):
+    if a and b and a.kind != b.kind:
+        return edit(a, None, side) + "\n" + edit(None, b, side)
+    if (a or b).kind in ("listing", "verbatim"):
+        return listing(a, b, side)
+    if a and b and a.kind == "text":
+        short = inline(a.value, b.value, side)
+        if short:
+            return short
+    left, right = mark(a, True, side), mark(b, False, side)
+    return macro("pair", left, right) if side else "\n".join(filter(None, (left, right)))
+
+
+def aligned(old, new, key):
+    """Use the same edit alignment for whole sections and individual source units."""
+    for op, i, j, k, end in diff(list(map(key, old)), list(map(key, new))):
+        yield op, old[i:j], new[k:end]
+
+
+def split_prose(old, new):
+    """Recognize a paragraph split by an insertion, keeping both original ends plain."""
+    if len(old) != 1 or old[0].kind != "text" or any(u.raw and u.kind != "text" for u in new):
+        return
+    text = [i for i, unit in enumerate(new) if unit.raw]
+    if len(text) < 2:
+        return
+    first, last = new[text[0]].raw, new[text[-1]].raw
+    prefix = old[0].raw.removesuffix(last)
+    if old[0].raw.endswith(last) and first.startswith(prefix):
+        yield prefix
+        if first != prefix:
+            yield macro("addedblock", first[len(prefix):])
+        yield from (mark(unit, False, False) for unit in new[text[0]+1:text[-1]])
+        yield last
+
+
+def changes(old, new, side=False):
+    for op, before, after in aligned(old, new, lambda u: (u.raw, u.value)):
+        if op == "equal":
+            if not side:
+                yield from (u.raw for u in after)
+        elif not side and (split := list(split_prose(before, after))):
+            yield from split
+        else:
+            yield from (edit(a, b, side) for a, b in zip_longest(before, after))
+
+
+def sections(items):
+    groups = {}
+    for unit in items:
+        if unit.kind == "heading":
+            if unit.key in groups:
+                raise ValueError("Use unique heading labels or titles")
+            body = []
+            groups[unit.key] = (unit, body)
+        elif groups and unit.kind != "layout":
+            body.append(unit)
+    if not groups:
+        raise ValueError("Use numbered headings on their own lines")
+    return list(groups.values())
+
+
+def columns(old, new):
+    for _, before, after in aligned(sections(old), sections(new), lambda group: group[0].key):
+        for (left, a), (right, b) in zip_longest(before, after, fillvalue=(None, [])):
+            rows = list(changes(a, b, side=True))
+            if left != right:
+                yield edit(left, right, True)
+            elif rows:
+                yield macro("revheading", rf"{right.number}\quad {right.value}")
+            yield from rows
+
+
+SIDE = r"""\documentclass[11pt,a4paper,landscape]{article}
+\input{layout}\input{revision}\begin{document}\setlength{\parindent}{0pt}
+{\LARGE\bfseries 修订对照}\hfill{\small\color{oldink}$-$ 删除}\qquad{\small\color{newink}$+$ 新增}\par\medskip\hrule\medskip
+\pair{\textbf{原稿}}{\textbf{修订稿}}"""
+
+
+def render(old, new, side=False):
+    old, new = old.resolve(), new.resolve()
+    _, before = document(old)
+    pre, after = document(new)
+    if side:
+        rows = list(columns(before, after))
+        if not rows:
+            raise ValueError("No changes in supported sections.")
+        return "\n\\par\\smallskip\n".join([SIDE, *rows, r"\end{document}"]) + "\n"
+    source = "\n".join([pre, r"\input{revision}", r"\begin{document}",
+                        *changes(before, after), r"\end{document}", ""])
+    if (new / "review-breaks.txt").exists():
+        for anchor in read(new, "review-breaks.txt").splitlines():
+            if anchor == "!flow":
+                source = source.replace("\n\\newpage\n", "\n")
+            elif anchor and source.count(anchor) == 1:
+                source = source.replace(anchor, "\\newpage\n" + anchor)
     return source
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('previous',type=Path)
-    parser.add_argument('--side-by-side', action='store_true')
-    args=parser.parse_args()
-    root=Path(__file__).resolve().parent
-    previous=args.previous.resolve()
-    side=args.side_by_side
-    os.chdir(root)
-    out=Path('build');out.mkdir(exist_ok=True)
-    job='paper-side' if side else 'paper-diff'
-    tex=out/(job+'.tex')
-    if side:
-        changes=list(report(previous,root))
-        if not changes: raise SystemExit('No changes in supported sections.')
-        source=[r'\documentclass[11pt,a4paper,landscape]{article}',
-                r'\input{layout}\input{revision}\begin{document}\setlength{\parindent}{0pt}',
-                r'{\LARGE\bfseries 修订对照}\hfill{\small\color{oldink}$-$ 删除}\qquad{\small\color{newink}$+$ 新增}\par\medskip\hrule\medskip',
-                r'\pair{\textbf{原稿}}{\textbf{修订稿}}',*changes,r'\end{document}']
-        content='\n'.join(source[:3])+'\n'+'\n\\par\\smallskip\n'.join(source[3:])+'\n'
-    else:
-        content=full_review(previous,root)
-    tex.write_text(content,encoding='utf8')
-    from build import compile_tex
-    try:
-        print(compile_tex(tex))
-    except RuntimeError as error:
-        raise SystemExit(str(error))
+
+if __name__ == "__main__":
+    from build import main
+    main(review_only=True)

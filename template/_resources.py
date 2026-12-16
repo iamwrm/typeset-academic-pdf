@@ -1,12 +1,9 @@
 """Pinned, checksummed data for manuscripts that need more than the small fonts."""
 import hashlib
-import io
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
-from zipfile import ZipFile
 
 # Noto Serif CJK 2.003. The OFL is included in fonts/.
 NOTO = ("https://raw.githubusercontent.com/notofonts/noto-cjk/"
@@ -17,32 +14,40 @@ FONTS = {
 }
 
 
-def _cache():
+def cache_dir():
     default = Path.home() / ("Library/Caches" if sys.platform == "darwin" else ".cache")
     return Path(os.getenv("XDG_CACHE_HOME") or default) / "academic-pdf"
 
 
+def publish(target, data, *, mode=0o600):
+    """Publish a complete file atomically, even across filesystems."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as staging:
+        temp = Path(staging) / "file"
+        temp.touch(mode=mode)
+        temp.write_bytes(data)
+        return temp.replace(target)
+
+
 def _fetch(url, digest, *, member=None, archive_digest=None):
     name = member or url.rsplit("/", 1)[1]
-    target = _cache() / digest / name
+    target = cache_dir() / digest / name
     if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
         return target
-    target.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading {name} to {_cache()}", file=sys.stderr)
+    print(f"Downloading {name} to {cache_dir()}", file=sys.stderr)
+    from urllib.request import urlopen
     with urlopen(url, timeout=60) as response:
         data = response.read(32 * 1024 * 1024)
     if member:
         if hashlib.sha256(data).hexdigest() != archive_digest:
             raise RuntimeError("Checksum mismatch for ICU archive")
-        with ZipFile(io.BytesIO(data)) as archive:
+        from io import BytesIO
+        from zipfile import ZipFile
+        with ZipFile(BytesIO(data)) as archive:
             data = archive.read(member)
     if hashlib.sha256(data).hexdigest() != digest:
         raise RuntimeError(f"Checksum mismatch for {name}")
-    with TemporaryDirectory(dir=target.parent) as staging:
-        path = Path(staging) / name
-        path.write_bytes(data)
-        path.replace(target)
-    return target
+    return publish(target, data)
 
 
 def full_font(weight):

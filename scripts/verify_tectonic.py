@@ -1,14 +1,18 @@
 """Rebuild the examples with stock Tectonic and check their content and layout."""
 import argparse
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import fitz  # PyMuPDF
 
-ROOT = Path(__file__).resolve().parents[1]
+if __package__:
+    from .create import EXAMPLES, ROOT, create
+else:
+    from create import EXAMPLES, ROOT, create
 
 
 def compare(reference, generated, strict):
@@ -30,11 +34,10 @@ def compare(reference, generated, strict):
             ):
                 raise SystemExit(f"{where}: vector count or bounds changed")
             x, y = [p.get_pixmap(dpi=120, colorspace=fitz.csGRAY).samples for p in (a, b)]
+            if strict and (x != y or a.get_pixmap(dpi=300).samples != b.get_pixmap(dpi=300).samples):
+                raise SystemExit(f"{where}: different pixels in strict mode")
             if x != y:
                 changed += sum(u != v for u, v in zip(x, y))
-            if strict:
-                if x != y or a.get_pixmap(dpi=300).samples != b.get_pixmap(dpi=300).samples:
-                    raise SystemExit(f"{where}: different pixels in strict mode")
         print(f"{reference.parent.name}/{generated.stem}: {len(old)} pages, {changed} changed pixels at 120 dpi", flush=True)
 
 
@@ -44,25 +47,23 @@ def main():
                         help="Also require identical 120 dpi grayscale and 300 dpi RGB renders")
     parser.add_argument("--output", type=Path, default=ROOT / "output/pdf")
     args = parser.parse_args()
-    with TemporaryDirectory() as work:
-        outputs = []
-        for name in ("minimal", "euler-lagrange", "variational-memo"):
-            project = Path(work) / name
-            subprocess.run([sys.executable, ROOT / "scripts/create.py", project,
-                            "--example", name], check=True)
-            command = [sys.executable, project / "build.py"]
-            files = {"preview": "main"}
-            if name == "euler-lagrange":
-                command.extend(["--previous", project / "previous"])
-                files["paper-diff"] = "paper-diff"
-            subprocess.run(command, check=True)
-            for ref, job in files.items():
-                pdf = project / "build" / (job + ".pdf")
-                filename = name + ("" if job == "main" else "-" + job) + ".pdf"
-                compare(ROOT / "examples" / name / (ref + ".pdf"), pdf, args.strict_pixels)
-                outputs.append((pdf, filename))
+    with TemporaryDirectory() as work, ThreadPoolExecutor(max_workers=4) as workers:
+        jobs = []
+        for name in EXAMPLES:
+            project = create(Path(work) / name, name).parent
+            for job_name in (("main", "paper-diff") if name == "euler-lagrange" else ("main",)):
+                clean = job_name == "main"
+                ref = ROOT / "examples" / name / ("preview.pdf" if clean else "paper-diff.pdf")
+                cmd = [project / "build.py"] if clean else [project / "review.py", project / "previous"]
+                job = workers.submit(subprocess.run, [sys.executable, *cmd], check=True)
+                pdf = project / "build" / (job_name + ".pdf")
+                jobs.append((job, ref, pdf, name + (".pdf" if clean else "-" + ref.name)))
+        # Only subprocesses run concurrently. Keep all PyMuPDF calls on the main thread.
+        for job, ref, pdf, _ in jobs:
+            job.result()
+            compare(ref, pdf, args.strict_pixels)
         args.output.mkdir(parents=True, exist_ok=True)
-        for pdf, filename in outputs:
+        for _, _, pdf, filename in jobs:
             shutil.copyfile(pdf, args.output / filename)
         print("Content and layout checks passed.", args.output)
 

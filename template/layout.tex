@@ -9,6 +9,8 @@
 
 \newfontfamily\lm{lmroman10-regular.otf}[Path=fonts/,BoldFont=lmroman10-bold.otf]
 \newfontfamily\lmlarge{lmroman12-regular.otf}[Path=fonts/,BoldFont=lmroman12-bold.otf]
+% Stop on the first missing glyph so the builder can retry with full fonts.
+\tracinglostchars=3\relax
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip=0pt plus .8pt
 \setlength{\parindent}{2em}

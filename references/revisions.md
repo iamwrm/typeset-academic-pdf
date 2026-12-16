@@ -24,7 +24,7 @@ A+B reproduces the whole current article in source order. Apply marks in place a
 
 ## Demonstration
 
-Generate the euler-lagrange example, then run `python3 build.py --previous previous` in that project. The previous/ folder contains the earlier source snapshot. Compare main.pdf and paper-diff.pdf in build/. The latter preserves both derivations, including unchanged figures and the numerical comparison in the final section.
+Generate the euler-lagrange example, then run `python3 build.py --previous previous` in that project. The generated `previous/` folder contains the complete earlier source snapshot. The repository stores only the differing files in `examples/euler-lagrange/previous/`. The generator copies shared sections, figures and listings into independent files before applying that snapshot. Edit the generated project when comparing revisions. Compare main.pdf and paper-diff.pdf in build/. The latter preserves both derivations, including unchanged figures and the numerical comparison in the final section.
 
 For proof-only pagination, put one unique TeX fragment per line in review-breaks.txt next to main.tex. The full review inserts a page break immediately before each unique match. Remove stale hints after a new revision.
 Start this file with !flow to let the full proof paginate continuously across standalone newpage commands. Subsequent anchors still insert proof-only breaks.
