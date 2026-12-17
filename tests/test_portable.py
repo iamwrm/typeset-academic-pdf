@@ -62,6 +62,54 @@ class PortableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Reserved"):
             build_pdf(self.source, include=["memo-layout.tex"])
 
+    def test_markdown_starter_cache_and_separate_tex(self):
+        md = self.source.with_suffix(".md")
+        subprocess.run(["academic-pdf", "--init", "--no-cache", md.name], cwd=self.folder, check=True)
+        pdf = md.with_suffix(".pdf")
+        self.assertEqual(set(self.folder.iterdir()), {md, pdf})
+        original, first = md.read_bytes(), pdf.read_bytes()
+        with self.assertRaises(FileExistsError):
+            init_source(md)
+        self.assertEqual(md.read_bytes(), original)
+        # A same-stem handwritten manuscript must never become a staging file.
+        init_source(self.source)
+        manuscript = self.source.read_bytes()
+        self.assertEqual(build_pdf(md), pdf)
+        with patch("academic_pdf.compile_tex", side_effect=AssertionError("unexpected build")):
+            self.assertEqual(build_pdf(md).read_bytes(), first)
+        md.write_bytes(original + b"\n**USER**\n\n~~~\nAnother question\n~~~\n")
+        self.assertNotEqual(build_pdf(md).read_bytes(), first)
+        self.assertEqual(self.source.read_bytes(), manuscript)
+        self.assertEqual(set(self.folder.iterdir()), {md, pdf, self.source})
+
+    def test_bad_memo_preserves_last_pdf(self):
+        md = self.source.with_suffix(".md")
+        pdf = md.with_suffix(".pdf")
+        pdf.write_bytes(b"last good PDF")
+        md.write_text("# Title\n## Topic\n**USER**\n~~~\nunfinished\n")
+        with self.assertRaisesRegex(ValueError, "line 4: unclosed"):
+            build_pdf(md)
+        self.assertEqual(pdf.read_bytes(), b"last good PDF")
+        self.assertEqual(set(self.folder.iterdir()), {md, pdf})
+
+    def test_markdown_template_switch_and_unknown_template(self):
+        md = init_source(self.folder / "README.md")
+        original = md.read_bytes()
+        self.assertTrue(original.startswith(b"<!-- academic-pdf: template=prompt-memo -->"))
+        pdf = build_pdf(md)
+        memo = pdf.read_bytes()
+        article = b"<!-- academic-pdf: template=article -->\n\n# Title\n\n## Section\n\nOne paragraph.\n"
+        md.write_bytes(article)
+        paper = build_pdf(md).read_bytes()
+        self.assertNotEqual(memo, paper)
+        md.write_bytes(article.replace(b"article", b"unknown"))
+        with self.assertRaisesRegex(ValueError, "README.md: line 1"):
+            build_pdf(md)
+        self.assertEqual(pdf.read_bytes(), paper)
+        md.write_bytes(original)
+        self.assertEqual(build_pdf(md).read_bytes(), memo)
+        self.assertEqual(set(self.folder.iterdir()), {md, pdf})
+
     def test_reject_unsafe_paths(self):
         init_source(self.source)
         with self.assertRaises(ValueError):

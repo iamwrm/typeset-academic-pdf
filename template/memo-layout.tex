@@ -143,9 +143,11 @@
   \ifvmode\noindent\hspace*{\TopicWidth}\fi
   \parbox[t]{\dimexpr\linewidth-\TopicWidth-\ColumnWidth-1em\relax}{\raggedright\strut #1\strut}%
   \IDCols{#2}}
+\newcommand{\MemoTitle}[1][\@title]{%
+  \hypertarget{home}{}\pdfbookmark[1]{#1}{memo}%
+  {\fontsize{19}{25}\selectfont\bfseries\@title}\hfill{\ttfamily\@date}\par}
 \renewcommand{\tableofcontents}{%
-  \hypertarget{home}{}\pdfbookmark[1]{目录}{memo}%
-  {\fontsize{19}{25}\selectfont\bfseries\@title}\hfill{\ttfamily\@date}\par
+  \MemoTitle[目录]%
   \vspace{14pt}
   \begingroup
     \def\numberline##1{\xdef\Key{##1}}%

@@ -11,7 +11,8 @@ def create(dest, example=None, system_cjk=False):
     dest = dest.resolve()
     if dest.exists() or ROOT in dest.parents:
         raise ValueError("Choose a new directory outside the repository.")
-    shutil.copytree(ROOT / "template", dest, ignore=shutil.ignore_patterns("__init__.py", "__pycache__", "build"))
+    skip_template = shutil.ignore_patterns("__init__.py", "__pycache__", "build", "memo.md")
+    shutil.copytree(ROOT / "template", dest, ignore=skip_template)
     if example:
         src = ROOT / "examples" / example
         skip = shutil.ignore_patterns("preview.pdf", "paper-diff.pdf", "paper-side.pdf", "__pycache__", "previous")

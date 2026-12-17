@@ -30,4 +30,4 @@ academic_pdf = "src/academic_pdf"
 "academic_pdf.template" = "template"
 
 [tool.setuptools.package-data]
-"academic_pdf.template" = ["*.tex", "fonts/*.txt", "fonts/*.TXT", "fonts/*.ttf", "fonts/*.otf"]
+"academic_pdf.template" = ["*.tex", "memo.md", "fonts/*.txt", "fonts/*.TXT", "fonts/*.ttf", "fonts/*.otf"]

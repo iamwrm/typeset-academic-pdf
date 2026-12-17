@@ -2,6 +2,8 @@
 
 在任意仓库里用 [uv](https://docs.astral.sh/uv/guides/tools/) 和 Tectonic 排版中文或双语论文，也可以把人与 Agent 的对话整理成[提示词备忘录](#提示词备忘录)。稿件仓库只需保留 `.tex` 和生成的 PDF。模板、字体和编译中间文件都在项目目录外。
 
+需要在 GitHub 直接阅读对话或短文时，可以试用 [Markdown 模板](#实验性-markdown-模板)，只维护 `.md`。原有的 LaTeX 写作和编译方式保持不变。
+
 ## 给 Agent 的 Prompt
 
 把这段提示词发给稿件仓库里的 Agent。新建稿件时附上正文，已有稿件则把 `paper.tex` 和 `paper.pdf` 换成实际文件名。
@@ -110,6 +112,48 @@ uvx --from 'git+https://github.com/iamwrm/academic-pdf.git@main' academic-pdf me
 对话写在主文件里。环境的起止标记各占一行，中间可以直接粘贴 Markdown、代码和 LaTeX。需要补充说明时，在对话外写 `\MemoNote{说明文字}`。
 
 **取回原文**时，从 PDF 附件中保存对应的 UTF-8 文本，例如示例里的 `010-Agent.txt`。附件保留空行、缩进和行尾空格，不受页面折行影响。分享 PDF 前请一并检查这些附件。
+
+## 实验性 Markdown 模板
+
+在 Markdown 的第一行用一条 HTML 注释指定模板。GitHub 预览会隐藏注释。标题取自正文的 `#`，不用在文件头再写一遍。工具在临时目录里生成 LaTeX，调用 Tectonic 排版，稿件目录只保留 `.md` 和生成的 PDF。
+
+| 文件头 | 正文格式 | 排版模板 |
+| --- | --- | --- |
+| `<!-- academic-pdf: template=prompt-memo -->` | [对话备忘录](template/memo.md)，按角色保留原文和附件 | [memo-layout.tex](template/memo-layout.tex) |
+| `<!-- academic-pdf: template=article -->` | 短文，支持分级标题、普通段落和行内代码 | [layout.tex](template/layout.tex) |
+
+不写文件头时沿用 `prompt-memo`，已有备忘录无需修改。只接受表中的模板名。重复声明、未知名称或正文结构不匹配时，编译会停止并保留上次成功的 PDF。对话代码块内的注释属于原文。
+
+Markdown 支持位于 GitHub 的 `main` 分支，`v0.3.0` 标签只支持 LaTeX。在稿件目录运行以下命令，已有稿件请跳过带 `--init` 的一行。
+
+```sh
+TOOL='git+https://github.com/iamwrm/academic-pdf.git@main'
+uvx --from "$TOOL" academic-pdf --init memo.md  # 仅新建备忘录时使用
+uvx --from "$TOOL" academic-pdf memo.md
+```
+
+两种模板使用同一条编译命令。比如把下面的短文保存为 `README.md`，运行 `uvx --from "$TOOL" academic-pdf README.md` 即可生成 `README.pdf`。
+
+```markdown
+<!-- academic-pdf: template=article -->
+
+# 从两次测量到平均值
+
+2026.12.17 · [PDF](README.pdf)
+
+## 研究问题
+
+两次测量的结果分别为 2 和 6，怎样选一个代表值？
+```
+
+用 `#` 写标题，`##`、`###` 和 `####` 依次分节。日期可省略，日期后的链接仅供网页导航。短文用空行分段。公式、图表和自定义版式请继续直接写 `.tex`。
+
+**对话备忘录**可以省去分节，短对话会自动省略空目录。
+
+- 每条发言先单独写一行 `**USER**` 或 `**AGENT**`，可加书签名，如 `**USER** · 编译命令`。下一块用三个波浪号或反引号围住原文。原文里也有代码块时，换一种围栏或用更长的围栏。
+- 对话外可用 `注　说明文字` 写单行注释。
+
+若同一目录里有 `memo.md` 和手写的 `memo.tex`，可以用 `-o` 指定不同的 PDF 文件名，以便同时保留两份输出。
 
 ## Python 调用
 

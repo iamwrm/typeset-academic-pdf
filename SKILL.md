@@ -9,11 +9,13 @@ Work from the user's material. Preserve the requested language, notation, claims
 
 ## Standalone manuscripts
 
-For a repository that should contain only a manuscript and its PDF, use the [GitHub uvx command](README.md) with `academic-pdf paper.tex`. Use `--init` only for a new article. Include `\input{layout}` for articles and pass any extra files with `--include`. Use the full project workflow below for editable templates and revision proofs.
+For a repository that should contain only a manuscript and its PDF, use the [GitHub uvx command](README.md) with `academic-pdf paper.tex`. Use `--init` only for a new source. Include `\input{layout}` for articles and pass any extra files with `--include`. Use the full project workflow below for editable templates and revision proofs.
 
 ## Prompt memos
 
-For a transcript, follow the [prompt memo example](examples/prompt-memo/main.tex) and use the GitHub `main` branch. Load `\input{memo-layout}` once. Set `\title` and `\date`, then start the body with `\tableofcontents`. Use `\section` for topics, `\subsection` for categories and `\Cue` for individual bookmarks. Keep each `User` and `Agent` environment in the main file, with the opening and closing markers on separate lines. Preserve the original text, Markdown and indentation verbatim. Place editorial notes outside the conversation with `\MemoNote{...}`. Check the contents links and the embedded UTF-8 text files before sharing.
+Keep existing LaTeX sources editable. When the user chooses Markdown, follow the [experimental template guide](README.md#实验性-markdown-模板). Start a new [transcript](template/memo.md) with `<!-- academic-pdf: template=prompt-memo -->` or a short prose article with `<!-- academic-pdf: template=article -->`. Read the title from the first heading. Run `academic-pdf memo.md` and deliver only the Markdown and PDF. Use a longer fence if the transcript contains a matching fence.
+
+For a LaTeX transcript, follow the [prompt memo example](examples/prompt-memo/main.tex) and use the GitHub `main` branch. Load `\input{memo-layout}` once. Set `\title` and `\date`, then start the body with `\tableofcontents`. Use `\section` for topics, `\subsection` for categories and `\Cue` for individual bookmarks. Keep each `User` and `Agent` environment in the main file, with the opening and closing markers on separate lines. Preserve the original text, Markdown and indentation verbatim. Place editorial notes outside the conversation with `\MemoNote{...}`. Check the contents links and the embedded UTF-8 text files before sharing.
 
 ## Start a new document
 

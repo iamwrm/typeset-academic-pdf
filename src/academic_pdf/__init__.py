@@ -15,16 +15,17 @@ MAIN = Path("main.tex")
 
 def _source(path):
     path = Path(path).absolute()
-    if path.suffix.lower() != ".tex":
-        raise ValueError("Expected a .tex source file")
+    if path.suffix.lower() not in {".tex", ".md"}:
+        raise ValueError("Expected a .tex or .md manuscript")
     return path
 
 
 def init_source(source):
     """Create a starter without overwriting an existing manuscript."""
     path = _source(source)
+    starter = TEMPLATE / ("memo.md" if path.suffix.lower() == ".md" else MAIN)
     with path.open("xb") as new:
-        new.write((TEMPLATE / MAIN).read_bytes())
+        new.write(starter.read_bytes())
     return path
 
 
@@ -34,6 +35,12 @@ def _inputs(source, include):
         raise FileNotFoundError(f"Missing source: {source}")
     files = {Path(p.name): p.read_bytes() for p in TEMPLATE.glob("*.tex") if p.name != MAIN.name}
     files[MAIN] = source.read_bytes()
+    if source.suffix.lower() == ".md":
+        from ._markdown import render
+        try:
+            files[MAIN] = render(files[MAIN])
+        except ValueError as error:
+            raise ValueError(f"{source.name}: {error}") from error
     base = source.parent.resolve()
     for rel in map(Path, include):
         if rel.is_absolute() or ".." in rel.parts or not rel.parts:
